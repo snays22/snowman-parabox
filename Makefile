@@ -1,0 +1,25 @@
+CXX := g++
+CXXFLAGS := -std=c++17 -Wall -Wextra -Iinclude  -MMD -MP
+LDLIBS := -lsfml-graphics -lsfml-window -lsfml-system
+TARGET := snowman-parabox
+SRCS := src/main.cpp
+OBJS := $(SRCS:.cpp=.o)
+DEPS := $(OBJS:.o=.d)
+
+.PHONY: all clean run
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CXX) $(OBJS) -o $@ $(LDLIBS)
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+run: $(TARGET)
+	./$(TARGET)
+
+clean:
+	rm -f $(OBJS) $(DEPS) $(TARGET)
+
+-include $(DEPS)

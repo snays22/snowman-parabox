@@ -1,8 +1,12 @@
+#include "Position.hpp"
 #include <SFML/Graphics.hpp>
 #include<cstdlib>
+#include<iostream>
+
 
 int main()
 {
+    
     sf::RenderWindow app (sf::VideoMode(800,600),"test");
     while(app.isOpen())
     {
@@ -20,6 +24,8 @@ int main()
         app.display();
     }
     return EXIT_SUCCESS;
+
+
 
 }
     
