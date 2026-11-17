@@ -27,8 +27,10 @@ Monde construireMondeTest()
 int main()
 {
     
-    sf::RenderWindow fenetre (sf::VideoMode(800,600),"Snowman Parabox");
     Monde monde = construireMondeTest();
+
+    sf::RenderWindow fenetre (sf::VideoMode(monde.getNBColonnes()*64,monde.getNBLignes()*64),"Snowman Parabox");
+
     Vue vue(fenetre);
     Controleur contoleur(fenetre,monde);
 
