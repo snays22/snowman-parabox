@@ -1,0 +1,49 @@
+Level
+ ├── World 0 (racine)        ← ce que tu vois au début
+ │     ├── Player
+ │     ├── Wall, Wall...
+ │     ├── Box A  ──────────► contient le World 1
+ │     └── Snowball
+ └── World 1 (intérieur de A)
+       ├── Wall...
+       └── Box B  ──────────► contient le World 2 (récursif possible)
+
+
+Block / Box 
+
+Dans Patrick’s Parabox, on distingue en gros :
+
+Le bloc plein : on peut le pousser, mais on ne peut pas entrer dedans. Il ne contient aucun 
+monde.
+La boîte à monde (celle dont je parlais) : on peut la pousser et entrer dedans.
+Le joueur : lui aussi est un bloc, mais c’est lui qui déclenche la poussée.
+Dans le jeu, plusieurs boîtes peuvent aussi renvoyer vers le même monde intérieur, ce qui 
+crée les boucles dont parle le sujet. C’est une bonne raison de passer par des IDs : deux 
+Box peuvent avoir le même innerWorldId.
+
+Il y a enfin les zones cibles. Ce ne sont pas des objets qu’on pousse, mais des cases à 
+occuper. Elles sont plutôt à ranger à part, comme une couche « sol » du monde.
+
+
+Entity  (isPushable, isEnterable virtuelles)
+ ├── Wall
+ ├── Block
+ │    └── Box   (ajoute innerWorldId)
+ ├── Player
+ └── Snowball
+
+ Chaque classe redéfinit isPushable() et isEnterable()
+
+ La phrase pour l’oral
+
+« Un mur n’est pas un bloc immobile, c’est une entité d’un autre genre : il ne partage avec les blocs que l’interface de collision. »
+
+
+
+On appelle ça le constructeur virtuel (ou patron Prototype), un bon candidat pour ta liste de patrons à citer à l’oral
+Entity* Wall::clone() const { return new Wall(*this); }
+Entity* Box::clone()  const { return new Box(*this); }
+
+Donc la copie d’un monde devient :
+for (Entity* e : other.entities)
+    entities.push_back(e->clone());   // le bon type, automatiquement
