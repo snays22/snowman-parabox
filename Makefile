@@ -1,7 +1,8 @@
 CXX := g++
-CXXFLAGS := -std=c++17 -Wall -Wextra -I../include -I../res -MMD -MP
+CXXFLAGS := -std=c++17 -Wall -Wextra -Iinclude  -MMD -MP
+LDLIBS := -lsfml-graphics -lsfml-window -lsfml-system
 TARGET := snowman-parabox
-SRCS := main.cpp
+SRCS := src/main.cpp src/Case.cpp src/Monde.cpp src/Vue.cpp  src/Controleur.cpp
 OBJS := $(SRCS:.cpp=.o)
 DEPS := $(OBJS:.o=.d)
 
@@ -10,7 +11,7 @@ DEPS := $(OBJS:.o=.d)
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CXX) $(OBJS) -o $@
+	$(CXX) $(OBJS) -o $@ $(LDLIBS)
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
