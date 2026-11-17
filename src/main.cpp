@@ -1,9 +1,8 @@
 
 #include "Monde.hpp"
+#include"Controleur.hpp"
 #include"Vue.hpp"
 #include <SFML/Graphics.hpp>
-#include<cstdlib>
-#include<iostream>
 using namespace std;
 
 Monde construireMondeTest()
@@ -31,15 +30,11 @@ int main()
     sf::RenderWindow fenetre (sf::VideoMode(800,600),"Snowman Parabox");
     Monde monde = construireMondeTest();
     Vue vue(fenetre);
+    Controleur contoleur(fenetre,monde);
 
     while(fenetre.isOpen())
     {
-        sf::Event event;
-        while(fenetre.pollEvent(event))
-        {
-            if(event.type == sf::Event::Closed)
-                fenetre.close();   
-        }
+        contoleur.traiterEvenements();
     
         fenetre.clear();
         vue.dessiner(monde);
