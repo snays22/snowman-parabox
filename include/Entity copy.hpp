@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iostream>
 #include "Type.hpp"
 
 // class abstract
@@ -17,37 +18,34 @@ class Entity {
         virtual ~Entity();
         // méthode virtuelle pure , oblige la redéfintion dans les class Filles
         virtual Entity* clone() const = 0;
+        virtual void print(std::ostream& out) const ;
 
         int getX() const {return x;}
         int getY() const {return y;}
         bool isPushable() const {return pushable;}
         bool isEnterable() const {return enterable;}
         void setPosition(int, int);
-
+    
 };
 
+std::ostream& operator<<(std::ostream& out, const Entity& e);
 
 class Wall : public Entity {
     public:
         Wall(int x, int y);
-
-        bool isPushable() const override;
-        bool isEnterable() const override;
         Entity* clone() const override;
-        EntityKind kind() const override;
+
 
 };
 
 
 class Block : public Entity{
+    protected :
+    Block(int x, int y, EntityKind type, bool enter); // pour les classes Filles, un block est toujours poussable
     public:
     Block(int x, int y);
-    
-    bool isPushable() const override;
-    bool isEnterable() const override;
     Entity* clone() const override;
-    EntityKind kind() const override;
-    
+  
 };
 
 class Box : public Block {
@@ -56,20 +54,15 @@ class Box : public Block {
     public:
         Box(int x, int y, int innerWorldId);
         Entity* clone() const override;
-        EntityKind kind() const override;
-        bool isEnterable() const override;
         int getInnerWorldId() const { return innerWorldId; }
 
+        void print(std::ostream &out) const override;
 };
 
 class Player : public Entity {
     public :
         Player(int x, int y);
-        bool isPushable() const override;
-        bool isEnterable() const override;
-        Entity* clone() const override;
-        EntityKind kind() const override;
-    
+        Entity* clone() const override;    
 };
 
 class Snowball : public Entity {
@@ -77,13 +70,10 @@ class Snowball : public Entity {
         SnowSize size;
     public :
         Snowball(int x, int y, SnowSize size);
-        bool isPushable() const override;
-        bool isEnterable() const override;
-        Entity* clone() const override;
-        EntityKind kind() const override;
-        
+        Entity* clone() const override;        
         SnowSize getSize() const { return size;}
         void grow(); // leve une erreur si deja LARGE
         void shrink(); // leve une erreur si deja SMALL
 
+        void print(std::ostream &out) const override;
 };
