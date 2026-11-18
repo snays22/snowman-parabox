@@ -1,7 +1,6 @@
 // entité = chose dans le jeu
 
-// #include "Entity.hpp"
-#include "Entity copy.hpp"
+#include "Entity.hpp"
 
 static const char* kindName(EntityKind k) {
     switch (k) {
@@ -24,7 +23,7 @@ void Entity::print(std::ostream& out) const {
     out << kindName(type) << " ("<<x 
     << "," << y << ") ," 
     << "poussable = " << pushable 
-    << "entrée = " << enterable ;
+    << " , entrée = " << enterable ;
 
 }
 
@@ -54,7 +53,9 @@ Entity* Player::clone() const {
 // bool Player::isEnterable() const {return false;}
 // bool Player::isPushable() const {return false;}
 
-Block::Block(int x, int y):Entity(x,y,BLOCK,true,false) {}
+Block::Block(int x, int y, EntityKind type, bool enter): Entity(x,y,BLOCK,true, enter) {}
+
+Block::Block(int x, int y) : Entity(x, y, BLOCK, true, false) {}
 Entity* Block::clone() const {
     return new Block(*this);
 }
@@ -72,24 +73,23 @@ Snowball::Snowball(int x, int y, SnowSize s):Entity(x,y,SNOWBALL,true,false), si
 Entity* Snowball::clone() const {
     return new Snowball(*this);
 }
-void Snowball::grow(){
-    try
-    {
-        getSize() == LARGE;
-    }
-    catch(const std::exception& e)
-    {
-        std::cerr << e.what() << '\n';
-    }
+
+bool Snowball::grow(){
+    if(size == LARGE) return false;
+    size = static_cast<SnowSize>(size+1);
+    return true;
     
 }
+
+bool Snowball::shrink(){
+    if(size == SMALL) return false;
+    size = static_cast<SnowSize>(size-1);
+    return true;
+
+}
+
+
 void Snowball::print(std::ostream& out) const {
     Entity::print(out);
     out << ", size = " << static_cast<int>(size);
 }
-
-void Snowball::shrink(){
-
-}
-
-

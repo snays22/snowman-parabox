@@ -1,21 +1,18 @@
-CXX      = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -Iinclude
-LDFLAGS  = -lsfml-graphics -lsfml-window -lsfml-system
-TARGET   = snowman-parabox
-OBJS     = src/main.o
+CXX := g++
+CXXFLAGS := -std=c++17 -Wall -Wextra -Iinclude
+TARGET := snowman-parabox
+OBJECTS := main.o Entity.o
 
 all: $(TARGET)
 
-$(TARGET): $(OBJS)
-	$(CXX) $(OBJS) -o $(TARGET) $(LDFLAGS)
+$(TARGET): $(OBJECTS)
+	$(CXX) -o $@ $(OBJECTS)
 
-src/%.o: src/%.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+main.o: src/main.cpp include/Entity.hpp include/Types.hpp
+	$(CXX) $(CXXFLAGS) -c $<
 
-run: $(TARGET)
-	./$(TARGET)
+Entity.o: src/Entity.cpp include/Entity.hpp include/Types.hpp
+	$(CXX) $(CXXFLAGS) -c $<
 
 clean:
-	rm -f $(OBJS) $(TARGET)
-
-.PHONY: all run clean
+	rm -f *.o $(TARGET)

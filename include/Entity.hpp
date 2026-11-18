@@ -1,49 +1,53 @@
 #pragma once
 
-#include "Type.hpp"
+#include <iostream>
+#include "Types.hpp"
 
 // class abstract
 class Entity {
-    protected :
+    private :
         int x, y;
-    public :
-        Entity(int x, int y);
-        virtual ~Entity();
+        EntityKind type;
+        bool pushable;
+        bool enterable;
 
+    protected :
+        Entity(int x, int y, EntityKind type, bool push, bool enter);
+
+    public :
+        virtual ~Entity();
         // méthode virtuelle pure , oblige la redéfintion dans les class Filles
-        virtual bool isPushable() const = 0;
-        virtual bool isEnterable() const = 0;
         virtual Entity* clone() const = 0;
-        virtual EntityKind kind() const = 0;
+        virtual void print(std::ostream& out) const ;
+        
+        EntityKind kind() const { return type; }
 
         int getX() const {return x;}
         int getY() const {return y;}
+        bool isPushable() const {return pushable;}
+        bool isEnterable() const {return enterable;}
         void setPosition(int, int);
-
+    
 };
 
+std::ostream& operator<<(std::ostream& out, const Entity& e);
 
 class Wall : public Entity {
     public:
         Wall(int x, int y);
-
-        bool isPushable() const override;
-        bool isEnterable() const override;
         Entity* clone() const override;
-        EntityKind kind() const override;
+
 
 };
 
 
 class Block : public Entity{
+    protected :
+    Block(int x, int y, EntityKind type, bool enter); // pour les classes Filles, un block est toujours poussable
     public:
     Block(int x, int y);
-    
-    bool isPushable() const override;
-    bool isEnterable() const override;
     Entity* clone() const override;
-    EntityKind kind() const override;
-    
+  
 };
 
 class Box : public Block {
@@ -52,20 +56,15 @@ class Box : public Block {
     public:
         Box(int x, int y, int innerWorldId);
         Entity* clone() const override;
-        EntityKind kind() const override;
-        bool isEnterable() const override;
         int getInnerWorldId() const { return innerWorldId; }
 
+        void print(std::ostream &out) const override;
 };
 
 class Player : public Entity {
     public :
         Player(int x, int y);
-        bool isPushable() const override;
-        bool isEnterable() const override;
-        Entity* clone() const override;
-        EntityKind kind() const override;
-    
+        Entity* clone() const override;    
 };
 
 class Snowball : public Entity {
@@ -73,13 +72,10 @@ class Snowball : public Entity {
         SnowSize size;
     public :
         Snowball(int x, int y, SnowSize size);
-        bool isPushable() const override;
-        bool isEnterable() const override;
-        Entity* clone() const override;
-        EntityKind kind() const override;
-        
+        Entity* clone() const override;        
         SnowSize getSize() const { return size;}
-        void grow(); // leve une erreur si deja LARGE
-        void shrink(); // leve une erreur si deja SMALL
+        bool grow(); // leve une erreur si deja LARGE
+        bool shrink(); // leve une erreur si deja SMALL
 
+        void print(std::ostream &out) const override;
 };
