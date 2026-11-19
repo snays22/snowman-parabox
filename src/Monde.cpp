@@ -3,7 +3,7 @@
 #include<vector>
 
 
-Monde::Monde(int id ,int c, int l): id{id}, nbColonnes{c}, nbLignes{l},grille(nbLignes,std::vector<Case>(nbColonnes))
+Monde::Monde(int parent, int id ,int c, int l): idParent{parent}, {id}, nbColonnes{c}, nbLignes{l},grille(nbLignes,std::vector<Case>(nbColonnes))
 {
         
 }
@@ -19,7 +19,11 @@ int Monde::getId()  const
 {
         return id;
 }
-Case& Monde::operator[](const Position& p )
+int Monde::getIdParent() const
+{
+    return idParent;
+}
+Case &Monde::operator[](const Position &p)
 {
     if(!contient(p))
         throw std::out_of_range("Position hors du Monde");

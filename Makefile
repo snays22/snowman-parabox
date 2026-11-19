@@ -2,7 +2,8 @@ CXX := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -Iinclude  -MMD -MP
 LDLIBS := -lsfml-graphics -lsfml-window -lsfml-system
 TARGET := snowman-parabox
-SRCS := src/main.cpp src/Case.cpp src/Monde.cpp src/Vue.cpp  src/Controleur.cpp
+SRCS := src/main.cpp src/Case.cpp src/Monde.cpp src/Vue.cpp src/Controleur.cpp \
+        src/Entite.cpp src/Cible.cpp
 OBJS := $(SRCS:.cpp=.o)
 
 DEPS := $(OBJS:.o=.d)

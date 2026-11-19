@@ -1,18 +1,21 @@
-#pragma once
+#ifndef LEVEL_HPP
+#define LEVEL_HPP
 
-class Level
-{
+#include <map>
+
+class Monde;
+
+class Level {
 private:
-    /* data */
+    std::vector<Monde*> mondes; // chaque monde = mondes[id]
+    int prochainID, idCourant;
 public:
-    Level(/* args */);
+    Level();
+    int creerMonde(int colonnes, int lignes);
+    Monde& operator[](int id);
+    const Monde& operator[](int id) const;
     ~Level();
 };
 
-Level::Level(/* args */)
-{
-}
 
-Level::~Level()
-{
-}
+#endif

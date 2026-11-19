@@ -5,16 +5,18 @@
 #include "Position.hpp"
 class Monde{
     private:
+        int idParent;
         int id;
         int nbColonnes;
         int nbLignes;
         std::vector<std::vector<Case>> grille;
 
     public:
-        Monde(int ,int, int);
+        Monde(int, int ,int, int);
         int getNBLignes() const;
         int getNBColonnes() const;
         int getId()  const;
+        int getIdParent() const;
         Case& operator[](const Position& );
         const Case& operator[](const Position & ) const;
         bool contient(const Position&) const;
