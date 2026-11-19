@@ -3,7 +3,7 @@
 #include<vector>
 
 
-Monde::Monde(int parent, int id ,int c, int l): idParent{parent}, {id}, nbColonnes{c}, nbLignes{l},grille(nbLignes,std::vector<Case>(nbColonnes))
+Monde::Monde(int parent, int id ,int c, int l): idParent{parent}, id{id}, nbColonnes{c}, nbLignes{l},grille(nbLignes,std::vector<Case>(nbColonnes))
 {
         
 }
