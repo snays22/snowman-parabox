@@ -4,6 +4,7 @@ LDLIBS := -lsfml-graphics -lsfml-window -lsfml-system
 TARGET := snowman-parabox
 SRCS := src/main.cpp src/Case.cpp src/Monde.cpp src/Vue.cpp  src/Controleur.cpp
 OBJS := $(SRCS:.cpp=.o)
+
 DEPS := $(OBJS:.o=.d)
 
 .PHONY: all clean run

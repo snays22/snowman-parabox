@@ -1,3 +1,15 @@
+Projet C++ M1
+
+Binome 35
+
+Djoni-Ba/
+    Makefile
+    README
+    rapport.pdf
+    src/
+    res/
+    include/
+
 # Snowman Parabox
 
 Jeu de réflexion en C++ et SFML qui combine les mécaniques de
