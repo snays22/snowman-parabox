@@ -1,6 +1,7 @@
 #ifndef ENTITE_HPP
 #define ENTITE_HPP
 
+#include <ostream>
 #include "Types.hpp"
 #include "Position.hpp"
 

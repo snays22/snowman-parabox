@@ -1,0 +1,48 @@
+CXX := g++
+CXXFLAGS := -std=c++17 -Wall -Wextra -I../include -MMD -MP
+SFML := -lsfml-graphics -lsfml-window -lsfml-system
+SRC := ../src
+BUILD := build
+
+# Sources du modele (sans SFML)
+MODELE := Entite Case Monde Cible
+# Sources supplementaires pour la vue
+VUE := Vue Controleur
+
+OBJS_ENTITES := $(BUILD)/test_entites.o $(MODELE:%=$(BUILD)/%.o)
+OBJS_VUE := $(BUILD)/test_vue.o $(MODELE:%=$(BUILD)/%.o) $(VUE:%=$(BUILD)/%.o)
+DEPS := $(OBJS_ENTITES:.o=.d) $(OBJS_VUE:.o=.d)
+
+.PHONY: all test run_entites run_vue clean
+
+all: test_entites test_vue
+
+test_entites: $(OBJS_ENTITES)
+	$(CXX) $^ -o $@
+
+test_vue: $(OBJS_VUE)
+	$(CXX) $^ -o $@ $(SFML)
+
+# lance uniquement le test console
+test: test_entites
+	./test_entites
+
+run_entites: test_entites
+	./test_entites
+
+run_vue: test_vue
+	./test_vue
+
+$(BUILD)/%.o: %.cpp | $(BUILD)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/%.o: $(SRC)/%.cpp | $(BUILD)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+clean:
+	rm -rf $(BUILD) test_entites test_vue
+
+-include $(DEPS)

@@ -2,13 +2,19 @@ Projet C++ M1
 
 Binome 35
 
-Djoni-Ba/
+<!-- Djoni-Ba/
     Makefile
     README
     rapport.pdf
     src/
     res/
-    include/
+    include/ -->
+
+# Lancement des tests : 
+make -C tests -f Makefile.tests
+make -C tests -f Makefile.tests run_entites
+make -C tests -f Makefile.tests run_vue
+make -C tests -f Makefile.tests clean
 
 # Snowman Parabox
 

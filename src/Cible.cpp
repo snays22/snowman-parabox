@@ -11,7 +11,7 @@ const Position &Cible::getPosition() const
 
 TypeCible Cible::getType() const
 {
-    return TypeCible();
+    return type ;
 }
 
 bool Cible::estSatisfaite(const Monde &monde) const
@@ -36,5 +36,6 @@ bool Cible::estSatisfaite(const Monde &monde) const
         entite->getType() == TypeEntite::Bloc ||
         entite->getType() == TypeEntite::Boule;
     }
-    
+
+    return false;
 }

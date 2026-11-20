@@ -7,7 +7,7 @@ using namespace std;
 
 Monde construireMondeTest()
 {
-    Monde monde(0, 7, 7);
+    Monde monde(10,0,7,7);
     for (int x = 0; x < 7; x++) {
         monde[{x, 0}].setSol(Sol::Mur);
         monde[{x, 6}].setSol(Sol::Mur);
@@ -16,8 +16,8 @@ Monde construireMondeTest()
         monde[{0, y}].setSol(Sol::Mur);
         monde[{6, y}].setSol(Sol::Mur);
     }
-    monde[{2, 2}].setSol(Sol::Neige);
-    monde[{3, 2}].setSol(Sol::Neige);
+    monde[{2, 2}].setSol(Sol::Cible);
+    monde[{3, 2}].setSol(Sol::Mur);
     monde[{4, 4}].setSol(Sol::Cible);
     return monde;
 }
