@@ -30,7 +30,7 @@ sf::Color Vue::couleurSol(Sol sol ) const
 {
     switch (sol)
     {
-    case Sol::Neige:return sf::Color(245,250,255); //blanc
+    // case Sol::Neige:return sf::Color(245,250,255); //blanc
     case Sol::Cible:return sf::Color(170,215,170); // vert
     case Sol::Mur  :return sf::Color(70,70,80); //gris
     case Sol::Vide :return sf::Color(230,190,170);  //beige

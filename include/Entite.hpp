@@ -1,7 +1,6 @@
 #ifndef ENTITE_HPP
 #define ENTITE_HPP
 
-#include <iostream>
 #include "Types.hpp"
 #include "Position.hpp"
 
@@ -22,7 +21,7 @@ class Entite {
         virtual void afficher(std::ostream& out) const;
 
         TypeEntite getType() const { return type; }
-        Position getPosition() {return pos;}
+        Position getPosition() const {return pos;}
         
         bool estPoussable() const { return poussable; }
         bool estEntrable() const { return entrable; }
