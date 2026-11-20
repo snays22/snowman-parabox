@@ -14,8 +14,7 @@ class Case
         Case();
         explicit Case(Sol); // a revoir ??
         Sol getSol() const;
-        const Entite* getEntite() const;
-        Entite* getEntite();
+        Entite* getEntite() const;
         void setSol(Sol );
         void setEntite(Entite*);
         bool estLibre() const;

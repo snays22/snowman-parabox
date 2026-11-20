@@ -14,7 +14,7 @@ class Entite {
         bool entrable;
 
     protected:
-        Entite(int x, int y, TypeEntite type, bool poussable, bool entrable);
+        Entite(Position p, TypeEntite type, bool poussable, bool entrable);
 
     public:
         virtual ~Entite();
@@ -33,16 +33,16 @@ std::ostream& operator<<(std::ostream& out, const Entite& e);
 
 class Joueur : public Entite {
     public:
-        Joueur(int x, int y);
+        Joueur(Position p);
         Entite* clone() const override;
 };
 
 class Bloc : public Entite {
     protected:
         // pour les classes filles : un bloc est toujours poussable
-        Bloc(int x, int y, TypeEntite type, bool entrable);
+        Bloc(Position p, TypeEntite type, bool entrable);
     public:
-        Bloc(int x, int y);
+        Bloc(Position p);
         Entite* clone() const override;
 };
 
@@ -50,7 +50,7 @@ class Boite : public Bloc {
     private:
         int idMondeInterieur;
     public:
-        Boite(int x, int y, int idMondeInterieur);
+        Boite(Position pos,int idMondeInterieur);
         Entite* clone() const override;
         int getIdMondeInterieur() const { return idMondeInterieur; }
         void afficher(std::ostream& out) const override;
@@ -60,7 +60,7 @@ class BouleNeige : public Entite {
     private:
         TailleNeige taille;
     public:
-        BouleNeige(int x, int y, TailleNeige taille);
+        BouleNeige(Position p, TailleNeige taille);
         Entite* clone() const override;
         TailleNeige getTaille() const { return taille; }
         bool grossir();    // false si deja Grande

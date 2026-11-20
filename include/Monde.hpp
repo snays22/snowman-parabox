@@ -12,7 +12,7 @@ class Monde{
         std::vector<std::vector<Case>> grille;
 
     public:
-        Monde(int, int ,int, int);
+        Monde(int idParent, int id, int nbColonnes, int nbLignes);       
         int getNBLignes() const;
         int getNBColonnes() const;
         int getId()  const;
