@@ -112,10 +112,25 @@ bool Monde::deplacerJoueur(Direction d)
     if(joueur == nullptr)
         return false;
     
-    Position pArrivee = joueur->getPosition() + deplacement(d);
-    if(!contient(pArrivee) || !(*this)[pArrivee].estLibre())
+    return pousserObjet(joueur->getPosition(),d);
+
+}
+bool Monde::pousserObjet(const Position &p, Direction d)
+{
+    Position suivante = p + deplacement(d);
+    if(!contient(suivante) || (*this)[suivante].getSol() == Sol::Mur)
         return false;
-    deplacerEntite(joueur->getPosition(),pArrivee);
-    return true;
+    
+    Entite * obstacle = (*this)[suivante].getEntite(); 
+    if(obstacle != nullptr)
+    {
+        if(!obstacle->estPoussable())
+            return false;
+        if(! pousserObjet(suivante,d))
+            return false;
+    }
+        
+    deplacerEntite(p, suivante)  ;
+    return true;  
 
 }

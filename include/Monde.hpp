@@ -43,6 +43,7 @@ class Monde{
         bool contient(const Position&) const;
         Entite* getJoueur()const;
         bool deplacerJoueur(Direction d);
+        bool pousserObjet(const Position &p, Direction d);
 
 
 };
