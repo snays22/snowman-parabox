@@ -41,5 +41,7 @@ void Controleur::gererTouche(sf::Keyboard::Key touche)
 }
 void Controleur::deplacerJoueur(Direction d)
 {
-   std::cout<< monde.deplacerJoueur(d)<<std::endl;
+    if(monde.deplacerJoueur(d) && monde.estResolu())
+        std::cout<<"NIVEAU REUSSI!"<<std::endl;
+    
 }

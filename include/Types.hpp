@@ -9,7 +9,7 @@ enum class TypeCible { Rond, Carre, Personne };
 //c'est la forme d'un objet : jsuis carre, rond, le jouer
 enum class FormeObjet {Carre, Rond,Personne};
 
-enum class Sol {Vide, Mur, Neige};
+enum class Sol {Vide, Mur, Neige,Chaud};
 
 
 #endif

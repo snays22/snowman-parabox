@@ -23,6 +23,8 @@ class Entite {
         virtual FormeObjet getForme() const = 0;
         void setPosition(const Position & p);
         Position getPosition() const ;
+        virtual bool absorberNeige();
+        virtual bool fondre();
         
         
 };
@@ -74,6 +76,9 @@ class BouleNeige : public Entite {
         bool estPoussable() const  override;
         bool estEntrable() const  override ;
         FormeObjet getForme() const override;
+        bool absorberNeige() override;
+        bool fondre() override;
+        
 };
 
 #endif

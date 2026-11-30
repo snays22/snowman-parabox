@@ -129,8 +129,41 @@ bool Monde::pousserObjet(const Position &p, Direction d)
         if(! pousserObjet(suivante,d))
             return false;
     }
-        
-    deplacerEntite(p, suivante)  ;
+         
+    deplacerEntite(p, suivante);
+
+    Case &arrive = (*this)[suivante];
+    if(arrive.getSol() == Sol::Neige && arrive.getEntite()->absorberNeige())
+        arrive.setSol(Sol::Vide);
+    else if(arrive.getSol() == Sol::Chaud && arrive.getEntite()->fondre())
+        supprimerEntite(suivante);
     return true;  
 
+}
+void Monde::supprimerEntite(const Position& p)
+{
+    Entite * e = (*this)[p].getEntite();
+    if(e == nullptr)
+    {
+        throw std::runtime_error("Aucun objet a supprimer");
+    }
+    (*this)[p].setEntite(nullptr); //on vide la case
+    for(std::size_t i=0; i<entites.size(); i++)
+    {
+        if(entites[i] == e)
+         {
+            entites.erase(entites.begin() + i); // on le retire du vector
+            break;
+         }
+    }
+    delete e; // on le detruit
+}
+bool Monde::estResolu() const
+{
+    for(const Cible & c : cibles )
+    {
+        if(!c.estSatisfaite(*this))
+            return false;
+    }
+    return true;
 }

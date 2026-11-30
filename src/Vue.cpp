@@ -65,8 +65,9 @@ void Vue::dessinerEntites(const Monde& monde)
         sf::Color couleur = couleurEntite(*e);
         switch (e->getForme()) {
             case FormeObjet::Rond: {
-                sf::CircleShape forme(cote / 2);
-                dessinerRempli(forme, e->getPosition(), couleur);
+                const BouleNeige* boule = dynamic_cast<const BouleNeige*>(e);
+                if(boule != nullptr)
+                    dessinerBoule(*boule);
                 break;
             }
             case FormeObjet::Carre: {
@@ -82,6 +83,20 @@ void Vue::dessinerEntites(const Monde& monde)
         }
     }
 }
+void Vue::dessinerBoule(const BouleNeige& boule)
+{
+    float rayon = tailleCase * 0.13f * static_cast<int>(boule.getTaille());
+    Position pos = boule.getPosition();
+    float centreX = pos.x * tailleCase + tailleCase / 2;
+    float centreY = pos.y * tailleCase + tailleCase / 2;
+
+    sf::CircleShape cercle(rayon);
+    cercle.setPosition(centreX - rayon, centreY - rayon);
+    cercle.setFillColor(sf::Color::White);
+    cercle.setOutlineColor(sf::Color(60, 60, 60));
+    cercle.setOutlineThickness(-2.f);
+    fenetre.draw(cercle);
+}
 sf::Color Vue::couleurSol(Sol sol ) const
 {
     switch (sol)
@@ -89,6 +104,7 @@ sf::Color Vue::couleurSol(Sol sol ) const
     case Sol::Neige:return sf::Color(220,235,250); //blanc teinte
     case Sol::Mur  :return sf::Color(70,70,80); //gris
     case Sol::Vide :return sf::Color(230,190,170);  //beige
+    case Sol::Chaud:return sf::Color(240,140,60); //orange
     }
     return sf::Color(230,200,60);
 }

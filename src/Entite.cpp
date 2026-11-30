@@ -21,6 +21,12 @@ Position Entite::getPosition()const
 {
     return pos;
 }
+bool Entite::absorberNeige()
+{return false;}
+bool Entite::fondre() 
+{
+    return false;
+}
 // CLASS JOUEUR
 Joueur::Joueur(const Position & p) : Entite(p) {}
 Entite* Joueur::clone() const { return new Joueur(*this); }
@@ -97,6 +103,13 @@ bool BouleNeige::diminuer() {
         return false;
     taille = static_cast<TailleNeige>(static_cast<int>(taille) - 1);
     return true;
+}
+bool BouleNeige::absorberNeige()
+{return grossir();}
+// la boule rapetisse d'une taille.Renvoie true si elle est déja petite et doit donc disparaitre
+bool BouleNeige::fondre()
+{
+    return !diminuer();
 }
 void BouleNeige::afficher(std::ostream& out) const {
     Entite::afficher(out);

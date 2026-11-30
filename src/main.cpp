@@ -18,7 +18,7 @@ void construireMondeTest(Monde& monde)
         monde[{6, y}].setSol(Sol::Mur);
     }
     monde[{2, 4}].setSol(Sol::Neige);
-    monde[{3, 4}].setSol(Sol::Neige);
+    monde[{3, 4}].setSol(Sol::Chaud);
 
     monde.ajouterEntite(new Joueur({1, 1}));
     monde.ajouterEntite(new BouleNeige({2, 2}, TailleNeige::Petite));
@@ -34,18 +34,6 @@ int main()
 {
     Monde monde(0, AUCUN_PARENT, 7, 7);
     construireMondeTest(monde);
-
-    // Test du déplacement : la boule passe de (2, 2) à (3, 2)
-    try {
-        monde.deplacerEntite({2, 2}, {3, 2});
-        monde.deplacerEntite({2, 2}, {3, 3});   // doit échouer : plus rien en (2, 2)
-    } catch (const std::exception& e) {
-        std::cout << "Erreur attendue : " << e.what() << std::endl;
-    }
-
-    // Test des cibles : aucune ne doit être satisfaite
-    for (const Cible& cible : monde.getCibles())
-        std::cout << "Cible satisfaite : " << cible.estSatisfaite(monde) << std::endl;
 
     sf::RenderWindow fenetre(sf::VideoMode(monde.getNBColonnes() * 64, monde.getNBLignes() * 64), "Snowman Parabox");
     Vue vue(fenetre);

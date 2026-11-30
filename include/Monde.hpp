@@ -44,6 +44,9 @@ class Monde{
         Entite* getJoueur()const;
         bool deplacerJoueur(Direction d);
         bool pousserObjet(const Position &p, Direction d);
+        void supprimerEntite(const Position& p);
+        bool estResolu() const;
+
 
 
 };
