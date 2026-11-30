@@ -27,15 +27,13 @@ bool Cible::estSatisfaite(const Monde &monde) const
     switch (type) // le type attendu de la cible
     {
     case TypeCible::Carre :
-        return entite->getType() == TypeEntite::Bloc;
+        return entite->getForme() == FormeObjet::Carre;
     case TypeCible::Rond :
-        return entite->getType() == TypeEntite::Boule;
-    
-    case TypeCible::Quelconque :
-        return entite->getType() == TypeEntite::Joueur ||
-        entite->getType() == TypeEntite::Bloc ||
-        entite->getType() == TypeEntite::Boule;
+        return entite->getForme() == FormeObjet::Rond;
+    case TypeCible::Personne:
+        return entite->getForme()== FormeObjet::Personne;
     }
+    
 
     return false;
 }

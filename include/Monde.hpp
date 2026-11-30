@@ -3,16 +3,36 @@
 #include<vector>
 #include "Case.hpp"
 #include "Position.hpp"
+#include "Cible.hpp"
+#include "Entite.hpp"
+const int AUCUN_PARENT = -1;
+
 class Monde{
     private:
-        int idParent;
+    
         int id;
+        int idParent;
         int nbColonnes;
         int nbLignes;
         std::vector<std::vector<Case>> grille;
+        std::vector<Entite*> entites;// les objets dont le monde est propriétaire
+        std::vector<Cible> cibles; // les cibles du monde
 
     public:
-        Monde(int idParent, int id, int nbColonnes, int nbLignes);       
+        Monde( int id,int idParent, int nbColonnes, int nbLignes); 
+        ~Monde();
+        Monde(const Monde&) = delete;
+        Monde& operator=(const Monde&)=delete;  
+
+        /**Ajoute entite dans entities et le pose sur la case de sa position;e->
+         * à partir de là, le monde en est proprietaire*/  
+        void ajouterEntite(Entite *entite);   
+        /* on deplace l'objet, et on met à jour sa position*/
+        void deplacerEntite(const Position& depart, const Position& arrivee );
+        void ajouterCible(const Cible& );
+        const std::vector<Cible>& getCibles() const;
+        const std::vector<Entite*>& getEntites()const;
+        bool estMondePrincipal() const;
         int getNBLignes() const;
         int getNBColonnes() const;
         int getId()  const;

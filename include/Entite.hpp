@@ -6,66 +6,74 @@
 #include "Position.hpp"
 
 // classe abstraite
+
 class Entite {
     private:
         Position pos;
-        TypeEntite type;
-        bool poussable;
-        bool entrable;
-
+       
     protected:
-        Entite(Position p, TypeEntite type, bool poussable, bool entrable);
+        Entite(const Position& p);
 
     public:
         virtual ~Entite();
         virtual Entite* clone() const = 0;
         virtual void afficher(std::ostream& out) const;
-
-        TypeEntite getType() const { return type; }
-        Position getPosition() const {return pos;}
+        virtual bool estPoussable() const = 0 ;
+        virtual bool estEntrable() const = 0  ;
+        virtual FormeObjet getForme() const = 0;
+        void setPosition(const Position & p);
+        Position getPosition() const ;
         
-        bool estPoussable() const { return poussable; }
-        bool estEntrable() const { return entrable; }
-        void setPosition(int nx, int ny);
+        
 };
 
 std::ostream& operator<<(std::ostream& out, const Entite& e);
 
 class Joueur : public Entite {
     public:
-        Joueur(Position p);
+        Joueur(const Position& p);
         Entite* clone() const override;
+        bool estPoussable() const  override;
+        bool estEntrable() const  override ;
+        FormeObjet getForme() const override;
 };
 
 class Bloc : public Entite {
-    protected:
-        // pour les classes filles : un bloc est toujours poussable
-        Bloc(Position p, TypeEntite type, bool entrable);
-    public:
-        Bloc(Position p);
-        Entite* clone() const override;
-};
 
+    public:
+        Bloc(const Position& p);
+        Entite* clone() const override;
+        bool estPoussable() const  override;
+        bool estEntrable() const  override ;
+        FormeObjet getForme() const override;
+};
+// une boite est un Bloc qui contient un monde interieur
 class Boite : public Bloc {
     private:
         int idMondeInterieur;
     public:
-        Boite(Position pos,int idMondeInterieur);
+        Boite(const Position &pos,int idMondeInterieur);
         Entite* clone() const override;
-        int getIdMondeInterieur() const { return idMondeInterieur; }
+        int getIdMondeInterieur() const ;
         void afficher(std::ostream& out) const override;
+        bool estEntrable() const  override ;
+        
+        
 };
 
 class BouleNeige : public Entite {
     private:
         TailleNeige taille;
     public:
-        BouleNeige(Position p, TailleNeige taille);
+        BouleNeige(const Position &p, TailleNeige taille);
         Entite* clone() const override;
-        TailleNeige getTaille() const { return taille; }
+        TailleNeige getTaille() const ;
         bool grossir();    // false si deja Grande
         bool diminuer();   // false si deja Petite
         void afficher(std::ostream& out) const override;
+        bool estPoussable() const  override;
+        bool estEntrable() const  override ;
+        FormeObjet getForme() const override;
 };
 
 #endif

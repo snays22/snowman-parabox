@@ -2,6 +2,13 @@
 
 
 
+
+// Couleurs partagées par les objets et leurs cibles
+const sf::Color COULEUR_JOUEUR(220, 80, 120);   // rose
+const sf::Color COULEUR_BOULE(245,250,255);   // 
+const sf::Color COULEUR_BLOC(160, 110, 70);     // brun
+const sf::Color COULEUR_BOITE(90, 120, 200);    // bleu
+const sf::Color COULEUR_CIBLE(200, 40, 40);   // rouge : toutes les cibles
 Vue::Vue(sf::RenderWindow & fenetre): fenetre{fenetre}
 {
 
@@ -16,6 +23,8 @@ void Vue::dessiner(const Monde & monde)
             dessinerCase(monde[{j,i}],pos);
         }
     }
+    dessinerCibles(monde);
+    dessinerEntites(monde);
 }
 void Vue::dessinerCase(const Case & c, const Position& pos)
 {
@@ -26,14 +35,90 @@ void Vue::dessinerCase(const Case & c, const Position& pos)
     rectangle.setOutlineColor(sf::Color(70,70,80));
     fenetre.draw(rectangle);
 }
+void Vue::dessinerCibles(const Monde& monde)
+{
+    float cote = tailleCase - 2 * marge;   // taille de la forme
+    for (const Cible& cible : monde.getCibles()) {
+        switch (cible.getType()) {
+            case TypeCible::Rond: {
+                sf::CircleShape forme(cote / 2);
+                dessinerContour(forme, cible.getPosition());
+                break;
+            }
+            case TypeCible::Carre: {
+                sf::RectangleShape forme(sf::Vector2f(cote, cote));
+                dessinerContour(forme, cible.getPosition());
+                break;
+            }
+            case TypeCible::Personne: {
+                sf::CircleShape forme(cote / 2, 3);   // 4 points = losange
+                dessinerContour(forme, cible.getPosition());
+                break;
+            }
+        }
+    }
+}
+void Vue::dessinerEntites(const Monde& monde)
+{
+    float cote = tailleCase - 2 * marge;
+    for (const Entite* e : monde.getEntites()) {
+        sf::Color couleur = couleurEntite(*e);
+        switch (e->getForme()) {
+            case FormeObjet::Rond: {
+                sf::CircleShape forme(cote / 2);
+                dessinerRempli(forme, e->getPosition(), couleur);
+                break;
+            }
+            case FormeObjet::Carre: {
+                sf::RectangleShape forme(sf::Vector2f(cote, cote));
+                dessinerRempli(forme, e->getPosition(), couleur);
+                break;
+            }
+            case FormeObjet::Personne: {
+                sf::CircleShape forme(cote / 2, 3);   // 3 points = triangle
+                dessinerRempli(forme, e->getPosition(), couleur);
+                break;
+            }
+        }
+    }
+}
 sf::Color Vue::couleurSol(Sol sol ) const
 {
     switch (sol)
     {
-    // case Sol::Neige:return sf::Color(245,250,255); //blanc
-    case Sol::Cible:return sf::Color(170,215,170); // vert
+    case Sol::Neige:return sf::Color(220,235,250); //blanc teinte
     case Sol::Mur  :return sf::Color(70,70,80); //gris
     case Sol::Vide :return sf::Color(230,190,170);  //beige
     }
     return sf::Color(230,200,60);
 }
+sf::Color Vue::couleurEntite(const Entite& e) const
+{
+    if(dynamic_cast<const Boite*>(&e) != nullptr)
+        return COULEUR_BOITE;
+    switch(e.getForme())
+    {
+        case  FormeObjet::Personne: return COULEUR_JOUEUR;
+        case FormeObjet::Carre: return COULEUR_BLOC; 
+        case FormeObjet::Rond :return COULEUR_BOULE;
+    }
+    return sf::Color::Black;
+}
+void Vue::dessinerContour(sf::Shape& forme, const Position& pos)
+{
+    forme.setFillColor(sf::Color::Transparent);
+    forme.setOutlineColor(COULEUR_CIBLE);
+    forme.setOutlineThickness(-3.f);
+    forme.setPosition(pos.x*tailleCase+marge, pos.y*tailleCase+marge);
+    fenetre.draw(forme);
+}
+
+void Vue::dessinerRempli(sf::Shape& forme, const Position& pos, sf::Color couleur)
+{
+    forme.setFillColor(couleur);
+    forme.setOutlineColor(couleur);
+    forme.setOutlineThickness(-2.f);
+    forme.setPosition(pos.x*tailleCase+marge, pos.y*tailleCase+marge);
+    fenetre.draw(forme);
+}
+

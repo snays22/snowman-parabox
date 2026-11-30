@@ -7,12 +7,18 @@ class Vue{
     private:
         sf::RenderWindow& fenetre;
         const float tailleCase = 64.f;
-        
+        const float marge = 6.f;
         void dessinerCase(const Case &, const Position&);
+        void dessinerCibles(const Monde &monde);
+        void dessinerEntites(const Monde& monde);
+        void dessinerRempli(sf::Shape &forme, const Position& pos, sf::Color couleur);
+        void dessinerContour(sf::Shape& forme, const Position& post); 
+        sf::Color couleurEntite(const Entite & e) const ;
         sf::Color couleurSol(Sol ) const;
     public:
         explicit Vue(sf::RenderWindow & );
         void dessiner(const Monde & );
+        
     
 
 };

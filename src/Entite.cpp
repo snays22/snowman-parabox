@@ -1,63 +1,100 @@
 #include "Entite.hpp"
 #include <stdexcept>
 
-static const char* nomType(TypeEntite t) {
-    switch (t) {
-        case TypeEntite::Joueur: return "Joueur";
-        case TypeEntite::Bloc:   return "Bloc";
-        case TypeEntite::Boite:  return "Boite";
-        case TypeEntite::Boule:  return "BouleNeige";
-    }
-    return "?";
-}
+
 
 std::ostream& operator<<(std::ostream& out, const Entite& e) {
-    e.afficher(out);   // liaison dynamique
+    e.afficher(out);   
     return out;
 }
 
-Entite::Entite(Position p, TypeEntite type, bool poussable, bool entrable)
-    : pos(p), type(type), poussable(poussable), entrable(entrable) {}
+Entite::Entite(const Position &p): pos(p) {}
+
 Entite::~Entite() {}
 
-void Entite::setPosition(int nx, int ny) { pos = {nx, ny}; }
+void Entite::setPosition(const Position & positon) { pos = positon; }
 
 void Entite::afficher(std::ostream& out) const {
-    out << nomType(type) << " (" << pos.x << "," << pos.y << "), "
-        << "poussable = " << poussable
-        << ", entrable = " << entrable;
+    out << " (" << pos.x << "," << pos.y << ")";
+}
+Position Entite::getPosition()const
+{
+    return pos;
+}
+// CLASS JOUEUR
+Joueur::Joueur(const Position & p) : Entite(p) {}
+Entite* Joueur::clone() const { return new Joueur(*this); }
+bool Joueur::estPoussable() const
+{
+    return false;  
+}
+bool Joueur::estEntrable()const
+{
+    return false;
+}
+FormeObjet Joueur::getForme() const{
+    return FormeObjet::Personne;
 }
 
-Joueur::Joueur(Position p) : Entite(p, TypeEntite::Joueur, false, false) {}
-Entite* Joueur::clone() const { return new Joueur(*this); }
-
-Bloc::Bloc(Position p) : Entite(p, TypeEntite::Bloc, true, false) {}
-Bloc::Bloc(Position p, TypeEntite type, bool entrable)
-    : Entite(p, type, true, entrable) {}
+//CLASSE BLOC
+Bloc::Bloc(const Position & p) : Entite(p) {}
 Entite* Bloc::clone() const { return new Bloc(*this); }
+bool Bloc::estEntrable() const
+{
+    return false;
+}
+bool Bloc::estPoussable()const
+{
+    return true;
+}
+FormeObjet Bloc::getForme() const{
 
-Boite::Boite(Position p, int idMondeInterieur)
-    : Bloc(p, TypeEntite::Boite, true), idMondeInterieur(idMondeInterieur) {}
+    return FormeObjet::Carre;
+}
+
+// CLASSE BOITE
+Boite::Boite(const Position& p, int idMondeInterieur): Bloc(p), idMondeInterieur(idMondeInterieur) {}
 Entite* Boite::clone() const { return new Boite(*this); }
 void Boite::afficher(std::ostream& out) const {
-    Bloc::afficher(out);
+Bloc::afficher(out);
     out << ", idMondeInterieur = " << idMondeInterieur;
 }
+bool Boite::estEntrable() const
+{
+    return true;
+}
+int Boite::getIdMondeInterieur()const
+{
+    return idMondeInterieur;
+}
+//CLASSE NEIGE
 
-BouleNeige::BouleNeige(Position p, TailleNeige taille)
-    : Entite(p, TypeEntite::Boule, true, false), taille(taille) {}
+BouleNeige::BouleNeige(const Position & p, TailleNeige taille) : Entite(p), taille(taille) {}
 Entite* BouleNeige::clone() const { return new BouleNeige(*this); }
-
+TailleNeige BouleNeige::getTaille() const
+{ return taille;}
+ bool BouleNeige::estEntrable() const
+ {
+    return false;
+ }
+ bool BouleNeige::estPoussable() const
+ {
+    return true;
+ }
+ FormeObjet BouleNeige::getForme() const
+ {
+    return FormeObjet::Rond;
+ }
 bool BouleNeige::grossir() {
     if (taille == TailleNeige::Grande) 
-        throw std::out_of_range("La boule est deja grande");
+       return false;
 
     taille = static_cast<TailleNeige>(static_cast<int>(taille) + 1);
     return true;
 }
 bool BouleNeige::diminuer() {
     if (taille == TailleNeige::Petite) 
-        throw std::out_of_range("La boule est deja trop petite");
+        return false;
     taille = static_cast<TailleNeige>(static_cast<int>(taille) - 1);
     return true;
 }
