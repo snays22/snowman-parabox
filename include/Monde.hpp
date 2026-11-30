@@ -1,6 +1,7 @@
 #ifndef MONDE_HPP
 #define MONDE_HPP
 #include<vector>
+#include "Direction.hpp"
 #include "Case.hpp"
 #include "Position.hpp"
 #include "Cible.hpp"
@@ -40,6 +41,8 @@ class Monde{
         Case& operator[](const Position& );
         const Case& operator[](const Position & ) const;
         bool contient(const Position&) const;
+        Entite* getJoueur()const;
+        bool deplacerJoueur(Direction d);
 
 
 };

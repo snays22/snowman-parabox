@@ -97,3 +97,25 @@ bool Monde::contient(const Position&  p) const
 {
         return (p.x >= 0 && p.x < nbColonnes ) &&(p.y <nbLignes  && p.y >= 0);
 }
+Entite* Monde::getJoueur() const
+{
+    for(Entite *e: entites)
+    {
+        if( e->getForme() == FormeObjet::Personne)
+            return e;
+    }
+    return nullptr;
+}
+bool Monde::deplacerJoueur(Direction d)
+{
+    Entite *joueur = getJoueur();
+    if(joueur == nullptr)
+        return false;
+    
+    Position pArrivee = joueur->getPosition() + deplacement(d);
+    if(!contient(pArrivee) || !(*this)[pArrivee].estLibre())
+        return false;
+    deplacerEntite(joueur->getPosition(),pArrivee);
+    return true;
+
+}

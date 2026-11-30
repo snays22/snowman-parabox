@@ -41,6 +41,5 @@ void Controleur::gererTouche(sf::Keyboard::Key touche)
 }
 void Controleur::deplacerJoueur(Direction d)
 {
-   Position p = deplacement(d);
-   std::cout<< p.x <<"||" <<p.y<<std::endl;
+   std::cout<< monde.deplacerJoueur(d)<<std::endl;
 }

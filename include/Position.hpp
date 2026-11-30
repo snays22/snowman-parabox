@@ -9,6 +9,10 @@ struct Position {
         return (autre.x == x && autre.y == y);
         
     }
+    Position operator+(const Position& autre) const
+    {
+        return Position{x+autre.x, y+autre.y};
+    }
 };
 
 
