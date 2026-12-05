@@ -29,13 +29,6 @@ Level &Level::operator=(const Level &autre)
     }
     return *this;
 }
-/*
-void Level::creerMonde(int c, int l){
-    if( idCourant == -1){
-        mondes.push_back(new Monde(idCourant,idCourant+1,c,l));
-    }
-    idCourant++;
-}*/
 
 Monde &Level::operator[](int id){
     if(id >= 0 && id < mondes.size())

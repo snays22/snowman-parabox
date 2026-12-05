@@ -39,7 +39,8 @@ using namespace std;
     }
     void Case::setEntite(Entite* autre)
     {
-        if(autre = entite ) return;
+        if (!estLibre()) return;
+        if(autre == entite ) return;
         delete entite;
         entite=autre;
     }

@@ -12,7 +12,7 @@ Monde::Monde(const Monde& autre)
     : idParent{autre.idParent}, 
     id{autre.id}, nbColonnes{autre.nbColonnes},
     nbLignes{autre.nbLignes},
-    grille{autre.grille} 
+    grille{autre.grille} , cibles(autre.cibles)
 {}
 
 int Monde::getNBLignes() const{
@@ -49,6 +49,32 @@ bool Monde::contient(const Position&  p) const
         return (p.x >= 0 && p.x < nbColonnes ) &&(p.y <nbLignes  && p.y >= 0);
 }
 
+void Monde::modifierSol(Position pos, Sol sol){
+    if(!contient(pos)) return;
+    if(!caseDisponible(pos)) return;
+
+    (*this)[pos].setSol(sol);
+}
+
 Monde::~Monde()
 {
+}
+
+void Monde::ajouteCible(const Cible &cible){
+    Position pos = cible.getPosition();
+    if(!contient(pos)){
+        return;
+    }
+
+    if (!caseDisponible(pos)){
+        return;
+    }
+    
+    cibles.push_back(cible);
+    (*this)[pos].setSol(Sol::Cible);
+}
+
+bool Monde::caseDisponible(Position pos) const {
+    const Case& c = (*this)[pos];
+    return c.getSol()== Sol::Vide && c.getEntite() == nullptr;
 }

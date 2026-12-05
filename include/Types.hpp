@@ -10,7 +10,7 @@ enum class TypeEntite { Joueur, Bloc, Boite, Boule };
 // forme attendue par une cible (extension, pour plus tard)
 enum class TypeCible { Rond, Carre, Quelconque };
 
-enum class Sol {Vide, Mur, Cible};
+enum class Sol {Vide, Mur, Cible, Neige};
 
 
 #endif

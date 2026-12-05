@@ -16,7 +16,10 @@ private:
     LevelBuilder(const LevelBuilder&) = delete;
     LevelBuilder& operator=(const LevelBuilder&) = delete;
 
+    bool verifId(int idMonde); // si l'id du monde est bien compris dans le level.
 
+    LevelBuilder& ajouteEntite(int idMonde, Entite * entite);
+    LevelBuilder& modifierSol(int idMonde, Position pos, Sol sol);
 public:
     LevelBuilder();
     virtual ~LevelBuilder();
@@ -25,9 +28,9 @@ public:
     LevelBuilder& addBoite(int idMonde, Position pos, int idMondeInterieur);
     LevelBuilder& addBouleDeNeige(int idMonde, Position pos, TailleNeige t);
     LevelBuilder& addCible(int idMonde, Position pos, TypeCible forme);
-    LevelBuilder& addBloc();
-    LevelBuilder& addNeige();
-    LevelBuilder& setJoueur();
+    LevelBuilder& addBloc(int idMonde, Position pos);
+    LevelBuilder& addNeige(int idMonde, Position pos);
+    LevelBuilder& addJoueur(int idMonde, Position pos);
     LevelBuilder& setMondeCourant(int id);
     Level build();
 
