@@ -1,56 +1,87 @@
 #include "Level.hpp"
 #include "Monde.hpp"
+#include <iostream>
 #include <stdexcept>
 
+using namespace std;
 
-Level::Level(int courant, std::vector<Monde*> &m ) : idCourant{courant} {
+Level::Level(int courant, vector<Monde*> &m, const vector<Cible> obj ) : idCourant{courant}, objectifs{obj} {
     mondes.swap(m);
 }
 
 //copie profonde
 Level::Level(const Level &autre): 
-    idCourant{autre.idCourant}, chemin{autre.chemin} {
-        for (size_t i = 0; i < autre.mondes.size(); i++){
-            if(autre.mondes[i] != nullptr){
-                mondes.push_back(new Monde(*autre.mondes[i]));
-            } else {
-                mondes.push_back(nullptr);
-            }
-            
-        }
+    idCourant{autre.idCourant}, chemin{autre.chemin} 
+{
+    mondes.reserve(autre.mondes.size());
+    for( const Monde * m : autre.mondes) 
+        mondes.push_back(new Monde(*m));
         
+}
+
+bool Level::idValide(int id) const {
+    return id >= 0 && id < static_cast<int>(mondes.size());
+}
+
+void Level::clear(){
+    for(Monde *m : mondes){
+        delete m;
     }
+    mondes.clear();
+}
 
 Level &Level::operator=(const Level &autre)
 {
-    if (this != &autre) {
-        idCourant = autre.idCourant;
-        mondes = autre.mondes;
-    }
+    if(this == &autre) return *this;
+    vector<Monde*> copie;
+    copie.reserve(autre.mondes.size());
+    for (const Monde* m : autre.mondes) copie.push_back(new Monde(*m));
+    
+    clear();
+
+    mondes = copie;
+    idCourant = autre.idCourant;
+
     return *this;
 }
 
 Monde &Level::operator[](int id){
-    if(id >= 0 && id < mondes.size())
-        throw std::out_of_range("Id hors de l'Univers");
+    if(!idValide(id))
+        throw out_of_range("Id hors de l'Univers");
     return *mondes[id];
 }
 
 const Monde &Level::operator[](int id) const{
-    if(id >= 0 && id < mondes.size())
-        throw std::out_of_range("Id hors de l'Univers");
+    if(!idValide(id))
+        throw out_of_range("Id hors de l'Univers");
     return *mondes[id];
 }
 
-Level::~Level(){
-    for (size_t i = 0; i < mondes.size(); i++){
-        delete mondes[i];
+Level::~Level(){ clear();}
+
+
+bool Level::estResolut(){
+    int cpt =0;
+    for (Cible c :objectifs){
+        if(c.estSatisfaite(getMonde(c.getIdMonde()))) cpt++;
     }
+    if(cpt == objectifs.size()) return true;
     
+    return false;
 }
 
-void Level::swap(std::vector<Monde*> &m){
-    std::vector<Monde*> tmp = mondes;
-    mondes = m;
-    m= tmp;
+void Level::entrer(const Position &posBoite, int idFils){
+    Passage p{idCourant, posBoite};
+    chemin.push_back(p);
+    idCourant = idFils;
+}
+
+void Level::sortir(){
+    if(chemin.empty()){
+        cout << "nous sommes déjà à la racine"<<endl;
+        return;
+    }
+    idCourant = chemin.back().idMondeParent;
+    chemin.pop_back();
+
 }

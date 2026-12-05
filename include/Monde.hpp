@@ -8,13 +8,12 @@ class Monde{
     private:
         const int idParent;
         const int id;
-        int nbColonnes;
-        int nbLignes;
+        const int nbColonnes;
+        const int nbLignes;
         std::vector<std::vector<Case>> grille;
         std::vector<Cible> cibles;
         
         bool caseDisponible(Position) const;
-        bool contient(const Position&) const;
 
 
     public:
@@ -31,6 +30,8 @@ class Monde{
 
         void ajouteCible(const Cible&);
         void modifierSol(Position pos, Sol sol);
+        bool contient(const Position&) const;
+
       
 };
 
