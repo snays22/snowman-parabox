@@ -5,13 +5,14 @@
 
 using namespace std;
 
-Level::Level(int courant, vector<Monde*> &m, const vector<Cible> obj ) : idCourant{courant}, objectifs{obj} {
+Level::Level(int courant, vector<Monde*> &m, vector<Cible> obj ) : idCourant{courant} {
     mondes.swap(m);
+    objectifs.swap(obj);
 }
 
 //copie profonde
 Level::Level(const Level &autre): 
-    idCourant{autre.idCourant}, chemin{autre.chemin} 
+    idCourant{autre.idCourant}, chemin{autre.chemin}, objectifs{autre.objectifs}
 {
     mondes.reserve(autre.mondes.size());
     for( const Monde * m : autre.mondes) 
@@ -61,7 +62,7 @@ Level::~Level(){ clear();}
 
 
 bool Level::estResolut(){
-    int cpt =0;
+    size_t cpt =0;
     for (Cible c :objectifs){
         if(c.estSatisfaite(getMonde(c.getIdMonde()))) cpt++;
     }
@@ -71,17 +72,6 @@ bool Level::estResolut(){
 }
 
 void Level::entrer(const Position &posBoite, int idFils){
-    Passage p{idCourant, posBoite};
-    chemin.push_back(p);
+    chemin.push_back({idCourant, posBoite});
     idCourant = idFils;
-}
-
-void Level::sortir(){
-    if(chemin.empty()){
-        cout << "nous sommes déjà à la racine"<<endl;
-        return;
-    }
-    idCourant = chemin.back().idMondeParent;
-    chemin.pop_back();
-
 }

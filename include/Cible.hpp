@@ -10,9 +10,9 @@ class Monde;
 
 class Cible{
     private :
-    Position position;
-    TypeCible type;
     const int idMonde;
+    const Position position;
+    TypeCible type;
 
     public : 
     Cible(int idMonde, const Position& pos, TypeCible type);

@@ -7,9 +7,11 @@
 
 class Monde;
 class Level;
+class Cible;
 
 class LevelBuilder {
 private:
+    std::vector<Cible> objectifs; // les conditions pour réussir un level
     std::vector<Monde*> mondes;
     int idCourant;
 

@@ -4,16 +4,16 @@
 #include <vector>
 #include "Monde.hpp"
 #include "Passage.hpp"
+#include "Cible.hpp"
 
 
-class Monde;
 class LevelBuilder;
 
 class Level {
 private:
     int idCourant;
-    const std::vector<Cible> objectifs; // les conditions pour réussir un level
     std::vector<Monde*> mondes; // chaque monde = mondes[id]
+    std::vector<Cible> objectifs; // les conditions pour réussir un level
     std::vector<Passage> chemin; // vide on est dans la racine
     // enregitre le chemin par lequel nous sommes passer 
     Level( int courant, std::vector<Monde*> &m, const std::vector<Cible> obj);
@@ -29,7 +29,7 @@ public:
     virtual ~Level();
 
     int getIdCourant() const {return idCourant;}
-    void Level::setIdCourant(int id) {idCourant = id;}
+    void setIdCourant(int id) {idCourant = id;}
     bool estResolut();
     bool idValide(int) const;
     int size() const {return static_cast<int>(mondes.size());}

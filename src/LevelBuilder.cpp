@@ -12,9 +12,9 @@ Level LevelBuilder::build(){
     for (const Monde *m :  mondes){
         int p = m->getIdParent();
         if(p!=-1 && !idValide(p)) throw std::logic_error("parent inconnu");
-        for (int i = 0; i < m->getNBLignes(); i++){
-            for (int j = 0; j < m->getNBColonnes(); j++){
-                const Entite *e = (*m)[Position{i,j}].getEntite(); 
+        for (int y = 0; y < m->getNBLignes(); y++){
+            for (int x = 0; x < m->getNBColonnes(); x++){
+                const Entite *e = (*m)[Position{x,y}].getEntite(); 
                 const Boite *b = dynamic_cast<const Boite*>(e);
 
                 if(b !=nullptr && !idValide(b->getIdMondeInterieur())){
@@ -24,9 +24,16 @@ Level LevelBuilder::build(){
         }
         
     }
+
+    for (const Cible& c : objectifs){
+        if (!idValide(c.getIdMonde())){
+            throw std::logic_error("cibl vers un monde inexistant");
+        }
+    }
     
     
-    Level l(idCourant, mondes);
+    
+    Level l(idCourant, mondes, objectifs);
     return l;
 }
 
@@ -90,9 +97,10 @@ LevelBuilder& LevelBuilder::addBouleDeNeige(int idMonde, Position pos, TailleNei
 LevelBuilder& LevelBuilder::addCible(int idMonde, Position pos, TypeCible forme){
     if(!idValide(idMonde)) throw std::invalid_argument("monde inconnu");
 
-    Cible cible{pos, forme};
+    Cible cible{idMonde, pos, forme};
 
     mondes[idMonde]->ajouteCible(cible);
+    objectifs.push_back(cible);
 
     return *this;
 }
