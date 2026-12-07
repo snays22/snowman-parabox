@@ -12,7 +12,7 @@ Level::Level(int courant, vector<Monde*> &m, vector<Cible> obj ) : idCourant{cou
 
 //copie profonde
 Level::Level(const Level &autre): 
-    idCourant{autre.idCourant}, chemin{autre.chemin}, objectifs{autre.objectifs}
+    idCourant{autre.idCourant}, objectifs{autre.objectifs},chemin{autre.chemin}
 {
     mondes.reserve(autre.mondes.size());
     for( const Monde * m : autre.mondes) 
