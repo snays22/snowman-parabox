@@ -2,7 +2,7 @@
 #include "Monde.hpp"
 #include "Entite.hpp"
 
-Cible::Cible(const Position &pos, TypeCible type) : position(pos), type(type) {}
+Cible::Cible(int id, const Position &pos, TypeCible type) :idMonde{id}, position{pos}, type{type} {}
 
 const Position &Cible::getPosition() const
 {

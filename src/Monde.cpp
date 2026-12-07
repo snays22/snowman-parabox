@@ -5,6 +5,22 @@
 
 Monde::Monde(int id, int parent ,int c, int l): id{id}, idParent{parent},nbColonnes{c}, nbLignes{l},grille(nbLignes,std::vector<Case>(nbColonnes))
 {}
+
+
+//copie profonde
+Monde::Monde(const Monde& autre) 
+    : idParent{autre.idParent}, 
+    id{autre.id}, nbColonnes{autre.nbColonnes},
+    nbLignes{autre.nbLignes},
+    grille{autre.grille} , cibles(autre.cibles)
+{
+    entites.reserve(autre.entites.size());
+    for (Entite *e : autre.entites){
+        entites.push_back(new Entite(e));
+    }
+    
+}
+
 Monde::~Monde()
 {
     for(Entite *e: entites)
@@ -14,15 +30,14 @@ void Monde::ajouterEntite(Entite *entite)
 {
     if (entite == nullptr)
     {
-        throw std::runtime_error("L'objet esr nul.");
+        throw std::runtime_error("L'objet est nul.");
     }
-    if(!(*this)[entite->getPosition()].estLibre())
-        {
-            throw std::runtime_error("La case n'est pas libre.");
-        }
+   // if(!(*this)[entite->getPosition()].estLibre())
+    if(!caseDisponible(entite->getPosition())){
+        throw std::runtime_error("La case n'est pas libre.");
+    }
     (*this)[entite->getPosition()].setEntite(entite);
     entites.push_back(entite);
-    
 
 }
 /* on recupere l'objet qui se trouve dans la case depart,*/
@@ -40,12 +55,19 @@ void Monde::deplacerEntite(const Position& depart, const Position& arrivee )
     e->setPosition(arrivee);
     
 }
+
+bool Monde::caseDisponible(Position pos) const {
+    const Case& c = (*this)[pos];
+    return c.getSol()== Sol::Vide && c.getEntite() == nullptr;
+}
+
 void Monde::ajouterCible(const Cible& cible)
 {
     if(!contient(cible.getPosition()) )
         throw std::out_of_range (" La position de la cible nest pas dans la grille.");
-    if ((*this)[cible.getPosition()].getSol() == Sol::Mur)
-        throw std::runtime_error("Une cible ne peut pas etre sur un mur");
+    if (!caseDisponible(cible.getPosition()))
+        throw std::runtime_error("Cette case est déjà prise");
+
     cibles.push_back(cible);
 }
 bool Monde::estMondePrincipal()const
@@ -66,13 +88,12 @@ int Monde::getNBLignes() const
 {
         return nbLignes;
 }
-int Monde::getNBColonnes() const
-{
-        return nbColonnes;
+int Monde::getNBColonnes() const{
+    return nbColonnes;
 }
 int Monde::getId()  const
 {
-        return id;
+    return id;
 }
 int Monde::getIdParent() const
 {
@@ -96,6 +117,19 @@ const Case& Monde::operator[](const Position & p) const
 bool Monde::contient(const Position&  p) const
 {
         return (p.x >= 0 && p.x < nbColonnes ) &&(p.y <nbLignes  && p.y >= 0);
+}
+
+void Monde::modifierSol(Position pos, Sol sol){
+    if(!contient(pos)) return;
+    if(!caseDisponible(pos)) return;
+
+    (*this)[pos].setSol(sol);
+}
+
+
+bool Monde::caseDisponible(Position pos) const {
+    const Case& c = (*this)[pos];
+    return c.estLibre();
 }
 Entite* Monde::getJoueur() const
 {

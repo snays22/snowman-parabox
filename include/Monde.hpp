@@ -11,10 +11,10 @@ const int AUCUN_PARENT = -1;
 class Monde{
     private:
     
-        int id;
-        int idParent;
-        int nbColonnes;
-        int nbLignes;
+        const int id;
+        const int idParent;
+        const int nbColonnes;
+        const int nbLignes;
         std::vector<std::vector<Case>> grille;
         std::vector<Entite*> entites;// les objets dont le monde est propriétaire
         std::vector<Cible> cibles; // les cibles du monde
@@ -22,7 +22,7 @@ class Monde{
     public:
         Monde( int id,int idParent, int nbColonnes, int nbLignes); 
         ~Monde();
-        Monde(const Monde&) = delete;
+        Monde(const Monde&);
         Monde& operator=(const Monde&)=delete;  
 
         /**Ajoute entite dans entities et le pose sur la case de sa position;e->
@@ -40,6 +40,8 @@ class Monde{
         int getIdParent() const;
         Case& operator[](const Position& );
         const Case& operator[](const Position & ) const;
+
+        void modifierSol(Position pos, Sol sol);
         bool contient(const Position&) const;
         Entite* getJoueur()const;
         bool deplacerJoueur(Direction d);
@@ -48,7 +50,7 @@ class Monde{
         bool estResolu() const;
 
 
-
+      
 };
 
 
