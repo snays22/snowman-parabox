@@ -37,7 +37,7 @@ void Vue::dessinerCase(const Case & c, const Position& pos)
 }
 void Vue::dessinerCibles(const Monde& monde)
 {
-    float cote = tailleCase - 2 * marge;   // taille de la forme
+    float cote = tailleCase - 2 * margeCible;   // taille de la forme
     for (const Cible& cible : monde.getCibles()) {
         switch (cible.getType()) {
             case TypeCible::Rond: {
@@ -125,7 +125,7 @@ void Vue::dessinerContour(sf::Shape& forme, const Position& pos)
     forme.setFillColor(sf::Color::Transparent);
     forme.setOutlineColor(COULEUR_CIBLE);
     forme.setOutlineThickness(-3.f);
-    forme.setPosition(pos.x*tailleCase+marge, pos.y*tailleCase+marge);
+    forme.setPosition(pos.x*tailleCase+margeCible, pos.y*tailleCase+margeCible);
     fenetre.draw(forme);
 }
 
