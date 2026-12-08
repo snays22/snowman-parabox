@@ -10,6 +10,7 @@ enum class TypeCible { Rond, Carre, Personne };
 enum class FormeObjet {Carre, Rond,Personne};
 
 enum class Sol {Vide, Mur, Neige,Chaud};
+// extention on  a sol chaud(fait), les cibles ronde exige 
 
 
 #endif
