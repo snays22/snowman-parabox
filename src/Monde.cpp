@@ -124,6 +124,13 @@ bool Monde::pousserObjet(const Position &p, Direction d)
     Entite * obstacle = (*this)[suivante].getEntite(); 
     if(obstacle != nullptr)
     {
+       //L'objet peut il accueillir l'objet qui avance? (empilement)
+       Entite *arrivant = (*this)[p].getEntite();
+       if(obstacle->accueillir(*arrivant))
+        {
+            supprimerEntite(p);
+            return true;
+        }
         if(!obstacle->estPoussable())
             return false;
         if(! pousserObjet(suivante,d))

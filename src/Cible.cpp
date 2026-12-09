@@ -29,7 +29,7 @@ bool Cible::estSatisfaite(const Monde &monde) const
     case TypeCible::Carre :
         return entite->getForme() == FormeObjet::Carre;
     case TypeCible::Rond :
-        return entite->getForme() == FormeObjet::Rond;
+        return entite->estBonhomme();
     case TypeCible::Personne:
         return entite->getForme()== FormeObjet::Personne;
     }

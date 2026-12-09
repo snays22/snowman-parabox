@@ -41,10 +41,20 @@ void Vue::dessinerCibles(const Monde& monde)
     for (const Cible& cible : monde.getCibles()) {
         switch (cible.getType()) {
             case TypeCible::Rond: {
-                sf::CircleShape forme(cote / 2);
-                dessinerContour(forme, cible.getPosition());
+                // Trois cercles : la silhouette du bonhomme attendu
+                float centreX = cible.getPosition().x * tailleCase + tailleCase / 2;
+                float centreY = cible.getPosition().y * tailleCase + tailleCase / 2;
+                for (int t = 1; t <= 3; t++) {
+                    float rayon = tailleCase * 0.13f * t + 3.f;   // un peu plus grand que la boule
+                    sf::CircleShape cercle(rayon);
+                    cercle.setPosition(centreX - rayon, centreY - rayon);
+                    cercle.setFillColor(sf::Color::Transparent);
+                    cercle.setOutlineColor(COULEUR_CIBLE);
+                    cercle.setOutlineThickness(-2.f);
+                    fenetre.draw(cercle);
+                }
                 break;
-            }
+}
             case TypeCible::Carre: {
                 sf::RectangleShape forme(sf::Vector2f(cote, cote));
                 dessinerContour(forme, cible.getPosition());
@@ -85,17 +95,21 @@ void Vue::dessinerEntites(const Monde& monde)
 }
 void Vue::dessinerBoule(const BouleNeige& boule)
 {
-    float rayon = tailleCase * 0.13f * static_cast<int>(boule.getTaille());
+
     Position pos = boule.getPosition();
     float centreX = pos.x * tailleCase + tailleCase / 2;
     float centreY = pos.y * tailleCase + tailleCase / 2;
-
-    sf::CircleShape cercle(rayon);
-    cercle.setPosition(centreX - rayon, centreY - rayon);
-    cercle.setFillColor(sf::Color::White);
-    cercle.setOutlineColor(sf::Color(60, 60, 60));
-    cercle.setOutlineThickness(-2.f);
-    fenetre.draw(cercle);
+    for(TailleNeige t :boule.getPile())
+    {
+        float rayon = tailleCase*0.13f*static_cast<int>(t);
+        sf::CircleShape cercle(rayon);
+        cercle.setPosition(centreX - rayon, centreY - rayon);
+        cercle.setFillColor(sf::Color::White);
+        cercle.setOutlineColor(sf::Color(60, 60, 60));
+        cercle.setOutlineThickness(-2.f);
+        fenetre.draw(cercle);
+    }
+    
 }
 sf::Color Vue::couleurSol(Sol sol ) const
 {

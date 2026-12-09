@@ -22,11 +22,11 @@ void construireMondeTest(Monde& monde)
 
     monde.ajouterEntite(new Joueur({1, 1}));
     monde.ajouterEntite(new BouleNeige({2, 2}, TailleNeige::Petite));
-    monde.ajouterEntite(new Bloc({4, 2}));
-    monde.ajouterEntite(new Boite({4, 4}, 1));
+    monde.ajouterEntite(new BouleNeige({4, 2},TailleNeige::Moyenne));
+    monde.ajouterEntite(new BouleNeige({4, 4}, TailleNeige::Grande));
 
     monde.ajouterCible(Cible({5, 5}, TypeCible::Rond));
-    monde.ajouterCible(Cible({5, 1}, TypeCible::Carre));
+    //monde.ajouterCible(Cible({5, 1}, TypeCible::Carre));
     monde.ajouterCible(Cible({1, 5}, TypeCible::Personne));
 }
 
