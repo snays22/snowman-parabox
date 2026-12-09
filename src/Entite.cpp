@@ -1,7 +1,7 @@
 #include "Entite.hpp"
 #include <stdexcept>
 
-
+const int HAUTEURMAX =3;
 
 std::ostream& operator<<(std::ostream& out, const Entite& e) {
     e.afficher(out);   
@@ -27,6 +27,11 @@ bool Entite::fondre()
 {
     return false;
 }
+bool Entite::accueillir(Entite& ){
+    return false;
+}
+bool Entite::estBonhomme() const
+{return false;}
 // CLASS JOUEUR
 Joueur::Joueur(const Position & p) : Entite(p) {}
 Entite* Joueur::clone() const { return new Joueur(*this); }
@@ -75,10 +80,11 @@ int Boite::getIdMondeInterieur()const
 }
 //CLASSE NEIGE
 
-BouleNeige::BouleNeige(const Position & p, TailleNeige taille) : Entite(p), taille(taille) {}
+BouleNeige::BouleNeige(const Position & p, TailleNeige taille) : Entite(p), pile{taille} {
+   
+}
 Entite* BouleNeige::clone() const { return new BouleNeige(*this); }
-TailleNeige BouleNeige::getTaille() const
-{ return taille;}
+
  bool BouleNeige::estEntrable() const
  {
     return false;
@@ -92,13 +98,19 @@ TailleNeige BouleNeige::getTaille() const
     return FormeObjet::Rond;
  }
 bool BouleNeige::grossir() {
-    if (taille == TailleNeige::Grande) 
+    if (!estSeul()) 
        return false;
+    TailleNeige& taille = pile[0];
+    if(taille == TailleNeige::Grande)
+        return false;
 
     taille = static_cast<TailleNeige>(static_cast<int>(taille) + 1);
     return true;
 }
 bool BouleNeige::diminuer() {
+    if (!estSeul()) 
+       return false;
+    TailleNeige& taille = pile[0];
     if (taille == TailleNeige::Petite) 
         return false;
     taille = static_cast<TailleNeige>(static_cast<int>(taille) - 1);
@@ -106,6 +118,7 @@ bool BouleNeige::diminuer() {
 }
 bool BouleNeige::absorberNeige()
 {return grossir();}
+
 // la boule rapetisse d'une taille.Renvoie true si elle est déja petite et doit donc disparaitre
 bool BouleNeige::fondre()
 {
@@ -113,5 +126,43 @@ bool BouleNeige::fondre()
 }
 void BouleNeige::afficher(std::ostream& out) const {
     Entite::afficher(out);
-    out << ", taille = " << static_cast<int>(taille);
+    out << ", pile = " ;
+    for(TailleNeige taille:pile)
+        out<<" "<< static_cast<int>(taille);
+}
+
+
+TailleNeige  BouleNeige::getTailleHaut() const
+{
+    return pile.back();
+}
+bool BouleNeige::estSeul()const{
+    return pile.size() == 1;
+
+}
+bool BouleNeige::estPlein() const{
+    return pile.size() == HAUTEURMAX;
+}
+bool BouleNeige::estBonhomme() const{
+    return pile == std::vector<TailleNeige>{TailleNeige::Grande,TailleNeige::Moyenne,TailleNeige::Petite};
+}
+void BouleNeige::empiler(TailleNeige taille ){
+    if(estPlein())
+        throw std::logic_error("La boule est deja pleine");
+     pile.push_back(taille);
+}
+const std::vector<TailleNeige>& BouleNeige::getPile() const{
+    return pile;
+}
+bool BouleNeige::accueillir(Entite & arrivant){
+
+    BouleNeige *boule= dynamic_cast<BouleNeige*>(&arrivant) ;
+
+    if(boule == nullptr || pile.size() + boule->getPile().size() > HAUTEURMAX)
+        return false;
+    for(TailleNeige t: boule->getPile())
+        empiler(t);
+        
+    return true;
+         
 }

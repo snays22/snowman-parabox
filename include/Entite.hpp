@@ -2,6 +2,7 @@
 #define ENTITE_HPP
 
 #include <ostream>
+#include<vector>
 #include "Types.hpp"
 #include "Position.hpp"
 
@@ -25,6 +26,8 @@ class Entite {
         Position getPosition() const ;
         virtual bool absorberNeige();
         virtual bool fondre();
+        virtual bool accueillir(Entite & arrivant);
+        virtual   bool estBonhomme() const;
         
         
 };
@@ -65,11 +68,11 @@ class Boite : public Bloc {
 
 class BouleNeige : public Entite {
     private:
-        TailleNeige taille;
+        std::vector<TailleNeige> pile; //pile[0] =la boule du bas
     public:
         BouleNeige(const Position &p, TailleNeige taille);
         Entite* clone() const override;
-        TailleNeige getTaille() const ;
+
         bool grossir();    // false si deja Grande
         bool diminuer();   // false si deja Petite
         void afficher(std::ostream& out) const override;
@@ -78,6 +81,15 @@ class BouleNeige : public Entite {
         FormeObjet getForme() const override;
         bool absorberNeige() override;
         bool fondre() override;
+
+        TailleNeige getTailleHaut() const;
+        bool estSeul()const;
+        bool  estPlein() const;
+        bool estBonhomme() const override;
+        void empiler(TailleNeige taille );
+        const std::vector<TailleNeige>& getPile() const;
+        bool accueillir(Entite& arrivant) override;
+
         
 };
 
