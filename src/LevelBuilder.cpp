@@ -50,11 +50,9 @@ LevelBuilder::~LevelBuilder(){
 }
 
 LevelBuilder& LevelBuilder::addMonde(int idParent, int nbColonnes, int nbLignes){
-    int id = mondes.size();
-
-    Monde * monde = new Monde(idParent, id, nbColonnes, nbLignes);
-    mondes.push_back(monde);
-    if(idParent == -1){
+    int id = static_cast<int>(mondes.size());
+    mondes.push_back(new Monde(idParent, id, nbColonnes, nbLignes));
+    if(idParent == AUCUN_PARENT){
         idCourant = id;
     }
 
@@ -81,7 +79,12 @@ LevelBuilder& LevelBuilder::ajouteEntite(int idMonde, Entite * entite){
         throw std::invalid_argument("monde inconnu");    
     }
 
-    (*mondes[idMonde])[entite->getPosition()].setEntite(entite);
+    try {
+        mondes[idMonde]->ajouterEntite(entite);
+    }
+    catch(const std::exception& e){
+        delete entite; throw e;
+    }
 
     return *this;
 }
@@ -99,7 +102,7 @@ LevelBuilder& LevelBuilder::addCible(int idMonde, Position pos, TypeCible forme)
 
     Cible cible{idMonde, pos, forme};
 
-    mondes[idMonde]->ajouteCible(cible);
+    mondes[idMonde]->ajouterCible(cible);
     objectifs.push_back(cible);
 
     return *this;
@@ -119,9 +122,7 @@ LevelBuilder& LevelBuilder::addJoueur(int idMonde, Position pos){
 
     Joueur *j = new Joueur{pos};
 
-    (*mondes[idMonde])[pos].setEntite(j);
-
-    return *this;
+    return ajouteEntite(idMonde, j);
 }
 
 
@@ -129,4 +130,14 @@ LevelBuilder& LevelBuilder::setMondeCourant(int id){
     if(!idValide(id)) throw std::invalid_argument("monde inconnu");
     idCourant = id;
     return *this;
+}
+
+
+LevelBuilder& LevelBuilder::addMur(int idMonde, Position pos){
+    return modifierSol(idMonde, pos, Sol::Mur);
+}
+
+LevelBuilder &LevelBuilder::addChaud(int idMonde, Position pos)
+{
+    return modifierSol(idMonde, pos, Sol::Chaud);
 }

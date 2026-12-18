@@ -17,8 +17,6 @@ Level::Level(const Level &autre):
     mondes.reserve(autre.mondes.size());
     for( const Monde * m : autre.mondes) 
         mondes.push_back(new Monde(*m));
-
-    obj
         
 }
 
@@ -44,6 +42,8 @@ Level &Level::operator=(const Level &autre)
 
     mondes = copie;
     idCourant = autre.idCourant;
+    objectifs = autre.objectifs;
+    chemin = autre.chemin;
 
     return *this;
 }
@@ -64,16 +64,19 @@ Level::~Level(){ clear();}
 
 
 bool Level::estResolut(){
-    size_t cpt =0;
     for (Cible c :objectifs){
-        if(c.estSatisfaite(getMonde(c.getIdMonde()))) cpt++;
+        if(!c.estSatisfaite(getMonde(c.getIdMonde()))) return false;
     }
-    if(cpt == objectifs.size()) return true;
-    
-    return false;
+    return true;
 }
 
 void Level::entrer(const Position &posBoite, int idFils){
     chemin.push_back({idCourant, posBoite});
     idCourant = idFils;
+}
+
+void Level::sortir() {
+    if(chemin.empty()) return;
+    idCourant = chemin.back().idMondeParent;
+    chemin.pop_back();
 }

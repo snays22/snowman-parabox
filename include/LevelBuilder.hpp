@@ -34,6 +34,8 @@ public:
     LevelBuilder& addNeige(int idMonde, Position pos);
     LevelBuilder& addJoueur(int idMonde, Position pos);
     LevelBuilder& setMondeCourant(int id);
+    LevelBuilder& addMur(int idMonde, Position pos);
+    LevelBuilder& addChaud(int idMonde, Position pos);
     Level build();
 
 };

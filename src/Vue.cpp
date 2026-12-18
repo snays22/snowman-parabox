@@ -51,7 +51,7 @@ void Vue::dessinerCibles(const Monde& monde)
                 break;
             }
             case TypeCible::Personne: {
-                sf::CircleShape forme(cote / 2, 3);   // 4 points = losange
+                sf::CircleShape forme(cote / 2, 3);   // 3 points = triangle
                 dessinerContour(forme, cible.getPosition());
                 break;
             }

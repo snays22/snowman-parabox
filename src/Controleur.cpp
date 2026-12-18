@@ -1,7 +1,7 @@
 #include "Controleur.hpp"
 #include <iostream>
 
-Controleur::Controleur(sf::RenderWindow& fenetre, Monde& monde): fenetre{fenetre},monde{monde}
+Controleur::Controleur(sf::RenderWindow& fenetre, Level & level): fenetre{fenetre},level{level}
 {
 
 }
@@ -39,9 +39,9 @@ void Controleur::gererTouche(sf::Keyboard::Key touche)
             break;
     }
 }
-void Controleur::deplacerJoueur(Direction d)
-{
-    if(monde.deplacerJoueur(d) && monde.estResolu())
+void Controleur::deplacerJoueur(Direction d){
+    Monde& courant = level[level.getIdCourant()];
+    if(courant.deplacerJoueur(d) && level.estResolut())
         std::cout<<"NIVEAU REUSSI!"<<std::endl;
     
 }

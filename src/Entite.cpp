@@ -3,7 +3,7 @@
 
 
 
-std::ostream& operator<<(std::ostream& out, const Entite& e) {
+ostream& operator<<(ostream& out, const Entite& e) {
     e.afficher(out);   
     return out;
 }
@@ -14,7 +14,7 @@ Entite::~Entite() {}
 
 void Entite::setPosition(const Position & positon) { pos = positon; }
 
-void Entite::afficher(std::ostream& out) const {
+void Entite::afficher(ostream& out) const {
     out << " (" << pos.x << "," << pos.y << ")";
 }
 Position Entite::getPosition()const
@@ -61,7 +61,7 @@ FormeObjet Bloc::getForme() const{
 // CLASSE BOITE
 Boite::Boite(const Position& p, int idMondeInterieur): Bloc(p), idMondeInterieur(idMondeInterieur) {}
 Entite* Boite::clone() const { return new Boite(*this); }
-void Boite::afficher(std::ostream& out) const {
+void Boite::afficher(ostream& out) const {
 Bloc::afficher(out);
     out << ", idMondeInterieur = " << idMondeInterieur;
 }
@@ -111,7 +111,7 @@ bool BouleNeige::fondre()
 {
     return !diminuer();
 }
-void BouleNeige::afficher(std::ostream& out) const {
+void BouleNeige::afficher(ostream& out) const {
     Entite::afficher(out);
     out << ", taille = " << static_cast<int>(taille);
 }

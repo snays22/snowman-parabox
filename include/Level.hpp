@@ -30,15 +30,15 @@ public:
 
     int getIdCourant() const {return idCourant;}
     void setIdCourant(int id) {idCourant = id;}
-    bool estResolut();
     bool idValide(int) const;
     int size() const {return static_cast<int>(mondes.size());}
     const Monde & getMonde(int id) const {return *mondes[id];}
     void clear();
 
     //pour les passages entrer dans un monde et en sortir
+    bool estResolut();
     void entrer(const Position& posBoite, int idFils); // on rajoute un chemin
-    void sortir(); // dépile le dernier Passage et revient au monde parent
+    void sortir();
 };
 
 #endif

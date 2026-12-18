@@ -39,14 +39,13 @@ using namespace std;
     }
     void Case::setEntite(Entite* autre)
     {
-        if (!estLibre()) return;
         if(autre == entite ) return;
         delete entite;
         entite=autre;
     }
     bool Case::estLibre() const
     {
-            return  sol != Sol::Mur && entite == nullptr;
+        return  sol!=Sol::Mur && entite == nullptr;
     }
 
     Entite *Case::retirerEntite()

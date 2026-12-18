@@ -1,89 +1,93 @@
 #include "Monde.hpp"
 #include<stdexcept>
 
+using namespace std;
 
 
-Monde::Monde(int id, int parent ,int c, int l): id{id}, idParent{parent},nbColonnes{c}, nbLignes{l},grille(nbLignes,std::vector<Case>(nbColonnes))
-{}
+Monde::Monde(int id, int parent ,int c, int l)
+    : id{id}, idParent{parent},nbColonnes{c}, nbLignes{l},
+    grille(l,vector<Case>(c)) {}
 
-
-//copie profonde
-Monde::Monde(const Monde& autre) 
-    : idParent{autre.idParent}, 
-    id{autre.id}, nbColonnes{autre.nbColonnes},
-    nbLignes{autre.nbLignes},
-    grille{autre.grille} , cibles(autre.cibles)
-{
-    entites.reserve(autre.entites.size());
-    for (Entite *e : autre.entites){
-        entites.push_back(new Entite(e));
-    }
-    
-}
-
-Monde::~Monde()
-{
-    for(Entite *e: entites)
-        delete e;
-}
-void Monde::ajouterEntite(Entite *entite)
-{
-    if (entite == nullptr)
-    {
-        throw std::runtime_error("L'objet est nul.");
-    }
-   // if(!(*this)[entite->getPosition()].estLibre())
-    if(!caseDisponible(entite->getPosition())){
-        throw std::runtime_error("La case n'est pas libre.");
-    }
-    (*this)[entite->getPosition()].setEntite(entite);
-    entites.push_back(entite);
-
-}
-/* on recupere l'objet qui se trouve dans la case depart,*/
-void Monde::deplacerEntite(const Position& depart, const Position& arrivee )
-{
-    Entite *e = (*this)[depart].getEntite();
-    if(e == nullptr)
-        throw std::runtime_error("IL n'ya pas d'objet à déplacer");
-    
-    if(!(*this)[arrivee].estLibre())
-        throw std::runtime_error("la case n'est pas libre");
-            
-    (*this)[arrivee].setEntite(e);
-    (*this)[depart].setEntite(nullptr);
-    e->setPosition(arrivee);
-    
-}
-
-bool Monde::caseDisponible(Position pos) const {
+bool Monde::caseDisponible(const Position& pos) const {
     const Case& c = (*this)[pos];
     return c.getSol()== Sol::Vide && c.getEntite() == nullptr;
 }
 
+
+void Monde::ajouterEntite(Entite *entite)
+{
+    if (entite == nullptr) throw runtime_error("L'objet est nul.");
+    Case& c = (*this)[entite->getPosition()];
+    if(!c.estLibre()) throw runtime_error("La case n'est pas libre.");
+    c.setEntite(entite);
+}
+
+/* on recupere l'objet qui se trouve dans la case depart,*/
+void Monde::deplacerEntite(const Position& depart, const Position& arrivee )
+{
+    if((*this)[depart].getEntite() == nullptr)
+        throw runtime_error("IL n'y a pas d'objet à déplacer");
+    if(!(*this)[arrivee].estLibre())
+        throw runtime_error("la case n'est pas libre");
+    
+    Entite *e = (*this)[depart].retirerEntite();     
+    (*this)[arrivee].setEntite(e);
+    e->setPosition(arrivee);
+    
+}
+
+
+void Monde::supprimerEntite(const Position& p)
+{
+    Entite * e = (*this)[p].retirerEntite();
+    if(e == nullptr)
+        throw runtime_error("Aucun objet a supprimer");
+    delete e; 
+}
+
+
 void Monde::ajouterCible(const Cible& cible)
 {
     if(!contient(cible.getPosition()) )
-        throw std::out_of_range (" La position de la cible nest pas dans la grille.");
-    if (!caseDisponible(cible.getPosition()))
-        throw std::runtime_error("Cette case est déjà prise");
+        throw out_of_range (" La position de la cible nest pas dans la grille.");
+    if ((*this)[cible.getPosition()].getSol()== Sol::Mur)
+        throw runtime_error("Une cible ne peux pas etre sur un mur");
 
     cibles.push_back(cible);
 }
+
+void Monde::modifierSol(Position pos, Sol sol){
+    Case& c = (*this)[pos];
+    if(sol==Sol::Mur && c.getEntite() != nullptr) 
+        throw runtime_error("impossible de poser un mur sous une entité");
+    c.setSol(sol);
+}
+
+
 bool Monde::estMondePrincipal()const
 {
     return idParent == AUCUN_PARENT;
 }
-const std::vector<Cible>& Monde::getCibles() const   
+const vector<Cible>& Monde::getCibles() const   
 {
     return cibles;
 }
-const std::vector<Entite*>& Monde::getEntites() const
-{
-    return entites;
+const vector<Entite*>& Monde::getEntites() const {
+    vector<Entite*> res;
+    for(const vector<Case>& ligne : grille)
+        for(const Case& c : ligne)
+            if(c.getEntite() != nullptr) res.push_back(c.getEntite());
+    return res;
 }
 
-     
+Entite* Monde::getJoueur() const
+{
+    for(Entite *e: getEntites())
+        if( e->getForme() == FormeObjet::Personne) return e;
+
+    return nullptr;
+}
+
 int Monde::getNBLignes() const
 {
         return nbLignes;
@@ -102,7 +106,7 @@ int Monde::getIdParent() const
 Case &Monde::operator[](const Position &p)
 {
     if(!contient(p))
-        throw std::out_of_range("Position hors du Monde");
+        throw out_of_range("Position hors du Monde");
     return grille[p.y][p.x];
             
 
@@ -110,36 +114,14 @@ Case &Monde::operator[](const Position &p)
 const Case& Monde::operator[](const Position & p) const
 {
     if(!contient(p))
-        throw std::out_of_range("Position hors du Monde");
+        throw out_of_range("Position hors du Monde");
     return grille[p.y][p.x];
      
 }
-bool Monde::contient(const Position&  p) const
-{
-        return (p.x >= 0 && p.x < nbColonnes ) &&(p.y <nbLignes  && p.y >= 0);
+bool Monde::contient(const Position&  p) const {
+    return (p.x >= 0 && p.x < nbColonnes ) &&(p.y <nbLignes  && p.y >= 0);
 }
 
-void Monde::modifierSol(Position pos, Sol sol){
-    if(!contient(pos)) return;
-    if(!caseDisponible(pos)) return;
-
-    (*this)[pos].setSol(sol);
-}
-
-
-bool Monde::caseDisponible(Position pos) const {
-    const Case& c = (*this)[pos];
-    return c.estLibre();
-}
-Entite* Monde::getJoueur() const
-{
-    for(Entite *e: entites)
-    {
-        if( e->getForme() == FormeObjet::Personne)
-            return e;
-    }
-    return nullptr;
-}
 bool Monde::deplacerJoueur(Direction d)
 {
     Entite *joueur = getJoueur();
@@ -173,31 +155,4 @@ bool Monde::pousserObjet(const Position &p, Direction d)
         supprimerEntite(suivante);
     return true;  
 
-}
-void Monde::supprimerEntite(const Position& p)
-{
-    Entite * e = (*this)[p].getEntite();
-    if(e == nullptr)
-    {
-        throw std::runtime_error("Aucun objet a supprimer");
-    }
-    (*this)[p].setEntite(nullptr); //on vide la case
-    for(std::size_t i=0; i<entites.size(); i++)
-    {
-        if(entites[i] == e)
-         {
-            entites.erase(entites.begin() + i); // on le retire du vector
-            break;
-         }
-    }
-    delete e; // on le detruit
-}
-bool Monde::estResolu() const
-{
-    for(const Cible & c : cibles )
-    {
-        if(!c.estSatisfaite(*this))
-            return false;
-    }
-    return true;
 }

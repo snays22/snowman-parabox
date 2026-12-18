@@ -17,7 +17,7 @@ class Entite {
     public:
         virtual ~Entite();
         virtual Entite* clone() const = 0;
-        virtual void afficher(std::ostream& out) const;
+        virtual void afficher(ostream& out) const;
         virtual bool estPoussable() const = 0 ;
         virtual bool estEntrable() const = 0  ;
         virtual FormeObjet getForme() const = 0;
@@ -29,7 +29,7 @@ class Entite {
         
 };
 
-std::ostream& operator<<(std::ostream& out, const Entite& e);
+ostream& operator<<(ostream& out, const Entite& e);
 
 class Joueur : public Entite {
     public:
@@ -57,7 +57,7 @@ class Boite : public Bloc {
         Boite(const Position &pos,int idMondeInterieur);
         Entite* clone() const override;
         int getIdMondeInterieur() const ;
-        void afficher(std::ostream& out) const override;
+        void afficher(ostream& out) const override;
         bool estEntrable() const  override ;
         
         
@@ -72,7 +72,7 @@ class BouleNeige : public Entite {
         TailleNeige getTaille() const ;
         bool grossir();    // false si deja Grande
         bool diminuer();   // false si deja Petite
-        void afficher(std::ostream& out) const override;
+        void afficher(ostream& out) const override;
         bool estPoussable() const  override;
         bool estEntrable() const  override ;
         FormeObjet getForme() const override;

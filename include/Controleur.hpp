@@ -1,17 +1,17 @@
 #ifndef CONTROLEUR_HPP
 #define CONTROLEUR_HPP
 #include <SFML/Graphics.hpp>
-#include "Monde.hpp"
+#include "Level.hpp"
 #include "Direction.hpp"
 
 class Controleur{
 
     private:
         sf::RenderWindow & fenetre;
-        Monde & monde;
+        Level & level;
 
     public:
-        Controleur(sf::RenderWindow& fenetre, Monde& monde);
+        Controleur(sf::RenderWindow& fenetre, Level& level);
         void traiterEvenements();
     
     private:
