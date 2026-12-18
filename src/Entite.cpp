@@ -3,6 +3,8 @@
 
 const int HAUTEURMAX =3;
 
+using namespace std;
+
 ostream& operator<<(ostream& out, const Entite& e) {
     e.afficher(out);   
     return out;

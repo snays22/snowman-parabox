@@ -39,7 +39,7 @@ class Monde{
         void modifierSol(Position pos, Sol sol);
 
         const std::vector<Cible>& getCibles() const;
-        const std::vector<Entite*>& getEntites() const;
+        std::vector<Entite*> getEntites() const;
         Entite* getJoueur() const;
         bool estMondePrincipal() const;
         int getNBLignes() const;

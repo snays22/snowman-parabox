@@ -51,7 +51,7 @@ LevelBuilder::~LevelBuilder(){
 
 LevelBuilder& LevelBuilder::addMonde(int idParent, int nbColonnes, int nbLignes){
     int id = static_cast<int>(mondes.size());
-    mondes.push_back(new Monde(idParent, id, nbColonnes, nbLignes));
+    mondes.push_back(new Monde( id, idParent, nbColonnes, nbLignes));
     if(idParent == AUCUN_PARENT){
         idCourant = id;
     }
@@ -83,7 +83,7 @@ LevelBuilder& LevelBuilder::ajouteEntite(int idMonde, Entite * entite){
         mondes[idMonde]->ajouterEntite(entite);
     }
     catch(const std::exception& e){
-        delete entite; throw e;
+        delete entite; throw;
     }
 
     return *this;

@@ -72,7 +72,7 @@ const vector<Cible>& Monde::getCibles() const
 {
     return cibles;
 }
-const vector<Entite*>& Monde::getEntites() const {
+vector<Entite*> Monde::getEntites() const {
     vector<Entite*> res;
     for(const vector<Case>& ligne : grille)
         for(const Case& c : ligne)
