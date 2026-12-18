@@ -9,7 +9,8 @@ enum class TypeCible { Rond, Carre, Personne };
 //c'est la forme d'un objet : jsuis carre, rond, le jouer
 enum class FormeObjet {Carre, Rond,Personne};
 
-enum class Sol {Vide, Mur, Neige, Chaud};
+enum class Sol {Vide, Mur, Neige,Chaud};
+// extention on  a sol chaud(fait), les cibles ronde exige 
 
 
 #endif

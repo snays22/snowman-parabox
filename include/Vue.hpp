@@ -7,7 +7,8 @@ class Vue{
     private:
         sf::RenderWindow& fenetre;
         const float tailleCase = 64.f;
-        const float marge = 6.f;
+        const float marge = 8.f;
+        const float margeCible = 2.f;
         void dessinerCase(const Case &, const Position&);
         void dessinerCibles(const Monde &monde);
         void dessinerEntites(const Monde& monde);
