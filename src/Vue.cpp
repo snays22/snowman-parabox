@@ -152,3 +152,48 @@ void Vue::dessinerRempli(sf::Shape& forme, const Position& pos, sf::Color couleu
     fenetre.draw(forme);
 }
 
+void Vue::dessinerOuverture(const Boite& boite)
+{
+    Position pos = boite.getPosition();
+
+    sf::RectangleShape ouverture;
+
+    ouverture.setFillColor(sf::Color::Black);
+
+    switch (boite.getOuverture())
+    {
+        case Direction::Haut:
+            ouverture.setSize({20.f, 8.f});
+            ouverture.setPosition(
+                pos.x * tailleCase + 22.f,
+                pos.y * tailleCase
+            );
+            break;
+
+        case Direction::Bas:
+            ouverture.setSize({20.f, 8.f});
+            ouverture.setPosition(
+                pos.x * tailleCase + 22.f,
+                (pos.y + 1) * tailleCase - 8.f
+            );
+            break;
+
+        case Direction::Gauche:
+            ouverture.setSize({8.f, 20.f});
+            ouverture.setPosition(
+                pos.x * tailleCase,
+                pos.y * tailleCase + 22.f
+            );
+            break;
+
+        case Direction::Droite:
+            ouverture.setSize({8.f, 20.f});
+            ouverture.setPosition(
+                (pos.x + 1) * tailleCase - 8.f,
+                pos.y * tailleCase + 22.f
+            );
+            break;
+    }
+
+    fenetre.draw(ouverture);
+}

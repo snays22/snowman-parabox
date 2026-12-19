@@ -52,13 +52,13 @@ Level &Level::operator=(const Level &autre)
 
 Monde &Level::operator[](int id){
     if(!idValide(id))
-        throw out_of_range("Id hors de l'Univers");
+        throw out_of_range(" Level::operator[] : Id hors de l'Univers");
     return *mondes[id];
 }
 
 const Monde &Level::operator[](int id) const{
     if(!idValide(id))
-        throw out_of_range("Id hors de l'Univers");
+        throw out_of_range("Level::operator[] : Id hors de l'Univers");
     return *mondes[id];
 }
 
@@ -190,16 +190,16 @@ void Level::deplacer(const Deplacement &depart, const Deplacement &dest)
     Entite* entite = mondeDepart[depart.pos].getEntite();
 
     if(entite == nullptr) 
-        throw runtime_error("Aucune entite a deplacer");
+        throw runtime_error("Level::deplacer : Aucune entite a deplacer");
 
     if(!mondeArrivee.contient(dest.pos) || 
         !mondeArrivee[dest.pos].estLibre())
-        throw runtime_error("Case d'arrivee indisponible");
+        throw runtime_error(" Level::deplacer : Case d'arrivee indisponible");
     
     // deplacement dans une autre monde
     if (depart.idMonde != dest.idMonde){
         if(entite->getForme() != FormeObjet::Personne)
-            throw runtime_error("Seul le joueur peut changer de monde.");
+            throw runtime_error("Level::deplacer :Seul le joueur peut changer de monde.");
 
         Entite * joueur = mondeDepart[depart.pos].retirerEntite();
 

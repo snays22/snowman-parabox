@@ -17,6 +17,8 @@ class Vue{
         sf::Color couleurEntite(const Entite & e) const ;
         sf::Color couleurSol(Sol ) const;
         void dessinerBoule(const BouleNeige& boule);
+        void dessinerOuverture(const Boite& boite);
+
     public:
         explicit Vue(sf::RenderWindow & );
         void dessiner(const Monde & );

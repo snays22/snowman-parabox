@@ -21,7 +21,7 @@ class Monde{
 
         bool caseDisponible(const Position& pos) const;
 
-       Position Monde::positionEntree(int idMondeRetour) const ; //porte par laquelle on arrive en allant dans la direction d
+       Position positionEntree(int idMondeRetour) const ; //porte par laquelle on arrive en allant dans la direction d
     public:
         Monde( int id,int idParent, int nbColonnes, int nbLignes); 
         Monde(const Monde&) = default;

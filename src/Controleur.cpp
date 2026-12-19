@@ -40,8 +40,7 @@ void Controleur::gererTouche(sf::Keyboard::Key touche)
     }
 }
 void Controleur::deplacerJoueur(Direction d){
-    Monde& courant = level[level.getIdCourant()];
-    if(courant.deplacerJoueur(d) && level.estResolut())
+    if(level.deplacerJoueur(d) && level.estResolut())
         std::cout<<"NIVEAU REUSSI!"<<std::endl;
     
 }

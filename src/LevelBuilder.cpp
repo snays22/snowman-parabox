@@ -6,19 +6,19 @@
 #include <stdexcept>
 
 Level LevelBuilder::build(){
-    if(mondes.empty()) throw std::logic_error("aucun monde");
+    if(mondes.empty()) throw std::logic_error("LevelBuilder::build :aucun monde");
     if(!idValide(idCourant)) throw std::logic_error("monde courant inconnu");
     // vérification des cohérences entre id parent et monde interieur
     for (const Monde *m :  mondes){
         int p = m->getIdParent();
-        if(p!=-1 && !idValide(p)) throw std::logic_error("parent inconnu");
+        if(p!=-1 && !idValide(p)) throw std::logic_error("LevelBuilder::build :parent inconnu");
         for (int y = 0; y < m->getNBLignes(); y++){
             for (int x = 0; x < m->getNBColonnes(); x++){
                 const Entite *e = (*m)[Position{x,y}].getEntite(); 
                 const Boite *b = dynamic_cast<const Boite*>(e);
 
                 if(b !=nullptr && !idValide(b->getIdMondeInterieur())){
-                    throw std::logic_error("boite vers un monde inexistant");
+                    throw std::logic_error("LevelBuilder::build : boite vers un monde inexistant");
                 }
             }
         }
@@ -27,12 +27,12 @@ Level LevelBuilder::build(){
 
     for (const Cible& c : objectifs){
         if (!idValide(c.getIdMonde())){
-            throw std::logic_error("cibl vers un monde inexistant");
+            throw std::logic_error(" LevelBuilder::build : cible vers un monde inexistant");
         }
     }
-    
+
     if(!verifierPassage())
-        throw std::logic_error("Les passage entre les mondes sont invalides");
+        throw std::logic_error("LevelBuilder::build : Les passage entre les mondes sont invalides");
     
     
     Level l(idCourant, mondes, objectifs);
@@ -112,7 +112,7 @@ bool LevelBuilder::verifierPassage() const{
 }
 
 LevelBuilder& LevelBuilder::modifierSol(int idMonde, Position pos, Sol sol){
-    if(!idValide(idMonde)) throw std::invalid_argument("monde inconnu");
+    if(!idValide(idMonde)) throw std::invalid_argument("LevelBuilder::modifierSol :monde inconnu");
    
     (*mondes[idMonde]).modifierSol(pos,sol);
 
@@ -123,7 +123,7 @@ LevelBuilder& LevelBuilder::modifierSol(int idMonde, Position pos, Sol sol){
 LevelBuilder& LevelBuilder::ajouteEntite(int idMonde, Entite * entite){
     if(!idValide(idMonde)){
         delete entite;
-        throw std::invalid_argument("monde inconnu");    
+        throw std::invalid_argument(" LevelBuilder:: ajouterEntite :monde inconnu");    
     }
 
     try {
@@ -145,7 +145,7 @@ LevelBuilder& LevelBuilder::addBouleDeNeige(int idMonde, Position pos, TailleNei
     return ajouteEntite(idMonde, new BouleNeige(pos, t));
 }
 LevelBuilder& LevelBuilder::addCible(int idMonde, Position pos, TypeCible forme){
-    if(!idValide(idMonde)) throw std::invalid_argument("monde inconnu");
+    if(!idValide(idMonde)) throw std::invalid_argument("LevelBuilder::addCible :monde inconnu");
 
     Cible cible{idMonde, pos, forme};
 
@@ -165,7 +165,7 @@ LevelBuilder& LevelBuilder::addNeige(int idMonde, Position pos){
 }
 
 LevelBuilder& LevelBuilder::addJoueur(int idMonde, Position pos){
-    if(!idValide(idMonde)) throw std::invalid_argument("monde inconnu");
+    if(!idValide(idMonde)) throw std::invalid_argument("LevelBuilder::addJoueur :monde inconnu");
 
     Joueur *j = new Joueur{pos};
 
@@ -174,7 +174,7 @@ LevelBuilder& LevelBuilder::addJoueur(int idMonde, Position pos){
 
 
 LevelBuilder& LevelBuilder::setMondeCourant(int id){
-    if(!idValide(id)) throw std::invalid_argument("monde inconnu");
+    if(!idValide(id)) throw std::invalid_argument("LevelBuilder:: setMondeCourant :monde inconnu");
     idCourant = id;
     return *this;
 }

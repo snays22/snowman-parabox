@@ -41,7 +41,8 @@ static Level construireNiveauTest()
      .addCible(0, Position{1, 5}, TypeCible::Personne);
 
     b.addBouleDeNeige(1, Position{2,2}, TailleNeige::Moyenne);
-
+    b.addBoite(1,Position{2,2},0);
+    
     return b.build();
 }
 

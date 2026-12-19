@@ -16,32 +16,17 @@ bool Monde::caseDisponible(const Position& pos) const {
 
 void Monde::ajouterEntite(Entite *entite)
 {
-    if (entite == nullptr) throw runtime_error("L'objet est nul.");
+    if (entite == nullptr) throw runtime_error("Monde:: ajouterEntite :L'objet est nul.");
     Case& c = (*this)[entite->getPosition()];
-    if(!c.estLibre()) throw runtime_error("La case n'est pas libre.");
+    if(!c.estLibre()) throw runtime_error("Monde:: ajouterEntite :La case n'est pas libre.");
     c.setEntite(entite);
 }
-
-/* on recupere l'objet qui se trouve dans la case depart,*/
-// void Monde::deplacerEntite(const Position& depart, const Position& arrivee )
-// {
-//     if((*this)[depart].getEntite() == nullptr)
-//         throw runtime_error("IL n'y a pas d'objet à déplacer");
-//     if(!(*this)[arrivee].estLibre())
-//         throw runtime_error("la case n'est pas libre");
-    
-//     Entite *e = (*this)[depart].retirerEntite();     
-//     (*this)[arrivee].setEntite(e);
-//     e->setPosition(arrivee);
-    
-// }
-
 
 void Monde::supprimerEntite(const Position& p)
 {
     Entite * e = (*this)[p].retirerEntite();
     if(e == nullptr)
-        throw runtime_error("Aucun objet a supprimer");
+        throw runtime_error("Monde:: supprimerEntite :Aucun objet a supprimer");
     delete e; 
 }
 
@@ -49,9 +34,9 @@ void Monde::supprimerEntite(const Position& p)
 void Monde::ajouterCible(const Cible& cible)
 {
     if(!contient(cible.getPosition()) )
-        throw out_of_range (" La position de la cible nest pas dans la grille.");
+        throw out_of_range ("Monde:: ajouterCible : La position de la cible nest pas dans la grille.");
     if ((*this)[cible.getPosition()].getSol()== Sol::Mur)
-        throw runtime_error("Une cible ne peux pas etre sur un mur");
+        throw runtime_error("Monde:: ajouterCible :Une cible ne peux pas etre sur un mur");
 
     cibles.push_back(cible);
 }
@@ -59,7 +44,7 @@ void Monde::ajouterCible(const Cible& cible)
 void Monde::modifierSol(Position pos, Sol sol){
     Case& c = (*this)[pos];
     if(sol==Sol::Mur && c.getEntite() != nullptr) 
-        throw runtime_error("impossible de poser un mur sous une entité");
+        throw runtime_error("Monde:: modifierSol :impossible de poser un mur sous une entité");
     c.setSol(sol);
 }
 
@@ -106,7 +91,7 @@ int Monde::getIdParent() const
 Case &Monde::operator[](const Position &p)
 {
     if(!contient(p))
-        throw out_of_range("Position hors du Monde");
+        throw out_of_range("Monde:: operator[] :Position hors du Monde");
     return grille[p.y][p.x];
             
 
@@ -114,7 +99,7 @@ Case &Monde::operator[](const Position &p)
 const Case& Monde::operator[](const Position & p) const
 {
     if(!contient(p))
-        throw out_of_range("Position hors du Monde");
+        throw out_of_range(" Monde:: operator[] :Position hors du Monde");
     return grille[p.y][p.x];
      
 }
@@ -124,10 +109,10 @@ bool Monde::contient(const Position&  p) const {
 void Monde::deplacerEntite(const Position &depart, const Position &arrivee)
 {
     if ((*this)[depart].getEntite() == nullptr)
-        throw runtime_error("il n'y a pas d'objet à déplacer");
+        throw runtime_error("Monde:: deplacerEntite : il n'y a pas d'objet à déplacer");
 
     if(!(*this)[arrivee].estLibre())
-        throw runtime_error("La case n'est pas libre");
+        throw runtime_error("Monde:: deplacerEntite : La case n'est pas libre");
 
     Entite * e = (*this)[depart].retirerEntite();
     (*this)[arrivee].setEntite(e);
@@ -190,6 +175,6 @@ Position Monde::positionEntree(int idMondeRetour) const {
         }
     }
 
-    throw std::runtime_error("Aucune position d'entree valide trouver");
+    throw std::runtime_error("Monde::positionEntree :Aucune position d'entree valide trouver");
     
 }

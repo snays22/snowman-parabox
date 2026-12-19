@@ -11,6 +11,7 @@ DEPS := $(OBJS:.o=.d)
 .PHONY: all clean run
 
 all: $(TARGET)
+	./$(TARGET)
 
 $(TARGET): $(OBJS)
 	$(CXX) $(OBJS) -o $@ $(LDLIBS)

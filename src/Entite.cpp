@@ -160,7 +160,7 @@ bool BouleNeige::estBonhomme() const{
 }
 void BouleNeige::empiler(TailleNeige taille ){
     if(estPlein())
-        throw std::logic_error("La boule est deja pleine");
+        throw std::logic_error(" Entite.cpp | BouleNeige :: empiler : La boule est deja pleine");
      pile.push_back(taille);
 }
 const std::vector<TailleNeige>& BouleNeige::getPile() const{
