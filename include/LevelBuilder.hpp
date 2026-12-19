@@ -20,6 +20,7 @@ private:
 
     bool idValide(int idMonde) const; // si l'id du monde est bien compris dans le level.
     bool verifierPassage() const;
+    bool verifierBoiteRetour() const;
 
     LevelBuilder& ajouteEntite(int idMonde, Entite * entite);
     LevelBuilder& modifierSol(int idMonde, Position pos, Sol sol);
