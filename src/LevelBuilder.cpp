@@ -31,6 +31,8 @@ Level LevelBuilder::build(){
         }
     }
     
+    if(!verifierPassage())
+        throw std::logic_error("Les passage entre les mondes sont invalides");
     
     
     Level l(idCourant, mondes, objectifs);
@@ -59,9 +61,54 @@ LevelBuilder& LevelBuilder::addMonde(int idParent, int nbColonnes, int nbLignes)
     return *this;
 }
 
-bool LevelBuilder::idValide(int idMonde){
+bool LevelBuilder::idValide(int idMonde) const {
     return idMonde >= 0 && idMonde < static_cast<int>(mondes.size()) ;
 
+}
+
+bool LevelBuilder::verifierPassage() const{
+    for (const Monde* monde : mondes){
+        for(int y =0; y < monde->getNBLignes(); y++){
+            for(int x =0 ; x < monde->getNBColonnes(); x++){
+                Position pos{x,y};
+
+                const Entite* entite = (*monde)[pos].getEntite();
+                const Boite* boite = dynamic_cast<const Boite*>(entite);
+
+                if(boite == nullptr) continue;
+
+                int idInterieur = boite->getIdMondeInterieur();
+
+                if(!idValide(idInterieur)) return false;
+
+                const Monde& interieur = *mondes[idInterieur];
+                bool retourTrouve =false;
+                for(Entite* e : interieur.getEntites()){
+                    const Boite * retour = dynamic_cast<const Boite*>(e);
+                    
+                    if(retour == nullptr) continue;
+                    if(retour->getIdMondeInterieur() != monde->getId())
+                        continue;
+                    
+                    Position entree = retour->positionOuverture();
+
+                    if(!interieur.contient(entree)) continue;
+
+                    const Case& caseEntree = interieur[entree];
+
+                    if(caseEntree.getSol() == Sol::Mur) continue;
+
+                    if(caseEntree.getEntite() != nullptr) continue;
+
+                    retourTrouve = true;
+                    break;
+                }
+
+                if(!retourTrouve) return false;
+            }
+        }
+    }
+    return true;
 }
 
 LevelBuilder& LevelBuilder::modifierSol(int idMonde, Position pos, Sol sol){
@@ -89,8 +136,8 @@ LevelBuilder& LevelBuilder::ajouteEntite(int idMonde, Entite * entite){
     return *this;
 }
 
-LevelBuilder& LevelBuilder::addBoite(int idMonde, Position pos, int idMondeInterieur){
-    return ajouteEntite(idMonde, new Boite(pos,idMondeInterieur ));
+LevelBuilder& LevelBuilder::addBoite(int idMonde, Position pos, int idMondeInterieur, Direction ouverture){
+    return ajouteEntite(idMonde, new Boite(pos,idMondeInterieur, ouverture ));
 }
 
 

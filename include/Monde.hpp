@@ -21,7 +21,7 @@ class Monde{
 
         bool caseDisponible(const Position& pos) const;
 
-
+       Position Monde::positionEntree(int idMondeRetour) const ; //porte par laquelle on arrive en allant dans la direction d
     public:
         Monde( int id,int idParent, int nbColonnes, int nbLignes); 
         Monde(const Monde&) = default;
@@ -33,7 +33,7 @@ class Monde{
          * à partir de là, le monde en est proprietaire*/  
         void ajouterEntite(Entite *entite);   
         /* on deplace l'objet, et on met à jour sa position*/
-        void deplacerEntite(const Position& depart, const Position& arrivee );
+        // void deplacerEntite(const Position& depart, const Position& arrivee );
         void supprimerEntite(const Position& p);
         void ajouterCible(const Cible& );
         void modifierSol(Position pos, Sol sol);
@@ -51,9 +51,9 @@ class Monde{
         const Case& operator[](const Position & ) const;
         bool contient(const Position&) const;
 
-        bool deplacerJoueur(Direction d);
-        bool pousserObjet(const Position &p, Direction d);
-
+        // bool deplacerJoueur(Direction d);
+        // bool pousserObjet(const Position &p, Direction d);
+        void deplacerEntite(const Position& depart, const Position & arrivee);
 };
 
 

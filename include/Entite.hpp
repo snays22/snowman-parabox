@@ -5,7 +5,7 @@
 #include<vector>
 #include "Types.hpp"
 #include "Position.hpp"
-
+#include "Direction.hpp"
 // classe abstraite
 
 class Entite {
@@ -56,14 +56,18 @@ class Bloc : public Entite {
 class Boite : public Bloc {
     private:
         int idMondeInterieur;
+        Direction ouverture;
     public:
-        Boite(const Position &pos,int idMondeInterieur);
+        Boite(const Position &pos,int idMondeInterieur, Direction ouverture = Direction::Haut);
         Entite* clone() const override;
+
         int getIdMondeInterieur() const ;
+        Direction getOuverture() const;
+
         void afficher(std::ostream& out) const override;
         bool estEntrable() const  override ;
-        
-        
+
+        Position positionOuverture() const;
 };
 
 class BouleNeige : public Entite {

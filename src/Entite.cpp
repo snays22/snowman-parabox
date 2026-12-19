@@ -66,8 +66,8 @@ FormeObjet Bloc::getForme() const{
 }
 
 // CLASSE BOITE
-Boite::Boite(const Position& p, int idMondeInterieur): Bloc(p), idMondeInterieur(idMondeInterieur) {}
-Entite* Boite::clone() const { return new Boite(*this); }
+Boite::Boite(const Position& p, int id, Direction o): Bloc(p), idMondeInterieur(id), ouverture(o) {}
+Entite* Boite::clone() const { return new Boite(getPosition(), idMondeInterieur, ouverture); }
 void Boite::afficher(ostream& out) const {
 Bloc::afficher(out);
     out << ", idMondeInterieur = " << idMondeInterieur;
@@ -76,11 +76,21 @@ bool Boite::estEntrable() const
 {
     return true;
 }
-int Boite::getIdMondeInterieur()const
+
+Position Boite::positionOuverture() const
+{
+    return getPosition() + deplacement(ouverture);
+}
+
+int Boite::getIdMondeInterieur() const
 {
     return idMondeInterieur;
 }
-//CLASSE NEIGE
+Direction Boite::getOuverture() const
+{
+    return ouverture;
+}
+// CLASSE NEIGE
 
 BouleNeige::BouleNeige(const Position & p, TailleNeige taille) : Entite(p), pile{taille} {
    

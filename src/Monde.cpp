@@ -23,18 +23,18 @@ void Monde::ajouterEntite(Entite *entite)
 }
 
 /* on recupere l'objet qui se trouve dans la case depart,*/
-void Monde::deplacerEntite(const Position& depart, const Position& arrivee )
-{
-    if((*this)[depart].getEntite() == nullptr)
-        throw runtime_error("IL n'y a pas d'objet à déplacer");
-    if(!(*this)[arrivee].estLibre())
-        throw runtime_error("la case n'est pas libre");
+// void Monde::deplacerEntite(const Position& depart, const Position& arrivee )
+// {
+//     if((*this)[depart].getEntite() == nullptr)
+//         throw runtime_error("IL n'y a pas d'objet à déplacer");
+//     if(!(*this)[arrivee].estLibre())
+//         throw runtime_error("la case n'est pas libre");
     
-    Entite *e = (*this)[depart].retirerEntite();     
-    (*this)[arrivee].setEntite(e);
-    e->setPosition(arrivee);
+//     Entite *e = (*this)[depart].retirerEntite();     
+//     (*this)[arrivee].setEntite(e);
+//     e->setPosition(arrivee);
     
-}
+// }
 
 
 void Monde::supprimerEntite(const Position& p)
@@ -121,13 +121,26 @@ const Case& Monde::operator[](const Position & p) const
 bool Monde::contient(const Position&  p) const {
     return (p.x >= 0 && p.x < nbColonnes ) &&(p.y <nbLignes  && p.y >= 0);
 }
+void Monde::deplacerEntite(const Position &depart, const Position &arrivee)
+{
+    if ((*this)[depart].getEntite() == nullptr)
+        throw runtime_error("il n'y a pas d'objet à déplacer");
 
+    if(!(*this)[arrivee].estLibre())
+        throw runtime_error("La case n'est pas libre");
+
+    Entite * e = (*this)[depart].retirerEntite();
+    (*this)[arrivee].setEntite(e);
+    e->setPosition(arrivee);
+    
+}
+/*
 bool Monde::deplacerJoueur(Direction d)
 {
     Entite *joueur = getJoueur();
     if(joueur == nullptr)
         return false;
-    
+
     return pousserObjet(joueur->getPosition(),d);
 
 }
@@ -136,8 +149,8 @@ bool Monde::pousserObjet(const Position &p, Direction d)
     Position suivante = p + deplacement(d);
     if(!contient(suivante) || (*this)[suivante].getSol() == Sol::Mur)
         return false;
-    
-    Entite * obstacle = (*this)[suivante].getEntite(); 
+
+    Entite * obstacle = (*this)[suivante].getEntite();
     if(obstacle != nullptr)
     {
        //L'objet peut il accueillir l'objet qui avance? (empilement)
@@ -152,7 +165,7 @@ bool Monde::pousserObjet(const Position &p, Direction d)
         if(! pousserObjet(suivante,d))
             return false;
     }
-         
+
     deplacerEntite(p, suivante);
 
     Case &arrive = (*this)[suivante];
@@ -160,6 +173,23 @@ bool Monde::pousserObjet(const Position &p, Direction d)
         arrive.setSol(Sol::Vide);
     else if(arrive.getSol() == Sol::Chaud && arrive.getEntite()->fondre())
         supprimerEntite(suivante);
-    return true;  
+    return true;
 
+}*/
+
+Position Monde::positionEntree(int idMondeRetour) const {
+    for (Entite * e: getEntites()){
+        Boite * b = dynamic_cast<Boite*>(e);
+        if( b != nullptr && b->getIdMondeInterieur() == idMondeRetour){
+            Position pos = b->positionOuverture();
+
+            if (contient(pos) && caseDisponible(pos)){
+                return pos;
+            }
+            
+        }
+    }
+
+    throw std::runtime_error("Aucune position d'entree valide trouver");
+    
 }

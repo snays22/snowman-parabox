@@ -5,6 +5,8 @@
 
 using namespace std;
 
+static const int PROFONDEUR_MAX = 10; // au-delà : boucle de boite, mouvement refuser
+
 Level::Level(int courant, vector<Monde*> &m, vector<Cible> obj ) : idCourant{courant} {
     mondes.swap(m);
     objectifs.swap(obj);
@@ -70,13 +72,163 @@ bool Level::estResolut(){
     return true;
 }
 
-void Level::entrer(const Position &posBoite, int idFils){
-    chemin.push_back({idCourant, posBoite});
-    idCourant = idFils;
+bool Level::deplacerJoueur(Direction d){
+    Entite * joueur = (*this)[idCourant].getJoueur();
+    if (joueur==nullptr) return false;
+
+    Deplacement depart{
+        idCourant,
+        joueur->getPosition(),
+        d,
+        chemin, 0
+    };
+
+    Deplacement dest;
+
+    if(!pousser(depart, dest)) return false;
+
+    idCourant = dest.idMonde;
+    chemin = dest.chemin;
+    
+    return true;
 }
 
-void Level::sortir() {
-    if(chemin.empty()) return;
-    idCourant = chemin.back().idMondeParent;
-    chemin.pop_back();
+bool Level::pousser(const Deplacement &depart, Deplacement &dest){
+    Deplacement suivant = depart;
+    suivant.pos = depart.pos + deplacement(depart.direction);
+    suivant.profondeurRecursion++;
+
+    if(!trouverPlace(suivant, dest)) return false;
+
+    deplacer(depart, dest);
+    return true;
+}
+
+bool Level::trouverPlace(const Deplacement &depart, Deplacement &dest){
+    if (depart.profondeurRecursion > PROFONDEUR_MAX)
+        return false;
+    if(!idValide(depart.idMonde)) return false;
+
+    Monde& monde = (*this)[depart.idMonde];
+
+    if(!monde.contient(depart.pos)) return false;
+
+    const Case & c = monde[depart.pos];
+    if(c.getSol() == Sol::Mur) return false;
+
+    Entite * obstacle = c.getEntite();
+    // la case est libre
+    if(obstacle == nullptr){
+        dest = depart;
+        return true;
+    }
+    // l'obstacle peut etre pousser
+    if (obstacle->estPoussable()){
+        Deplacement obstacleDepart = depart;
+        obstacleDepart.pos = obstacle->getPosition();
+        obstacleDepart.profondeurRecursion++;
+
+        Deplacement obstacleDest;
+
+        if(pousser(obstacleDepart, obstacleDest)){
+            dest = depart;
+            return true;
+        }
+    }
+
+    //le joueur peut entrer dans une boite 
+    if(obstacle->estEntrable())
+        return entrerDansBoite(depart, dest);
+
+    return false;
+}
+
+bool Level::entrerDansBoite(const Deplacement &depart, Deplacement &dest)
+{
+    Monde & mondeActuel = (*this)[depart.idMonde];
+
+    Entite* entite = mondeActuel[depart.pos].getEntite();
+    Boite * boite = dynamic_cast<Boite*>(entite);
+
+    if(boite == nullptr) return false;
+
+    // seul le joueur peut entrer dans la boite pour le moment
+    if(entite->getForme() !=FormeObjet::Personne)
+        return false;
+    int idFils = boite->getIdMondeInterieur();
+
+    if(!idValide(idFils)) return false;
+
+    Monde& mondeInterieur = (*this)[idFils];
+
+    //recherche de la boite réciproque
+    for(Entite * e : mondeInterieur.getEntites()){
+        Boite * retour = dynamic_cast<Boite*>(e);
+
+        if(retour == nullptr) continue;
+
+        if(retour->getIdMondeInterieur() == depart.idMonde){
+            dest.idMonde = idFils;
+            dest.pos = retour->positionOuverture();
+            dest.direction =depart.direction;
+            dest.chemin = depart.chemin;
+            dest.chemin.push_back({depart.idMonde, depart.pos});
+            dest.profondeurRecursion = depart.profondeurRecursion + 1;
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void Level::deplacer(const Deplacement &depart, const Deplacement &dest)
+{
+    Monde & mondeDepart = (*this)[depart.idMonde];
+    Monde & mondeArrivee = (*this)[dest.idMonde];
+
+    Entite* entite = mondeDepart[depart.pos].getEntite();
+
+    if(entite == nullptr) 
+        throw runtime_error("Aucune entite a deplacer");
+
+    if(!mondeArrivee.contient(dest.pos) || 
+        !mondeArrivee[dest.pos].estLibre())
+        throw runtime_error("Case d'arrivee indisponible");
+    
+    // deplacement dans une autre monde
+    if (depart.idMonde != dest.idMonde){
+        if(entite->getForme() != FormeObjet::Personne)
+            throw runtime_error("Seul le joueur peut changer de monde.");
+
+        Entite * joueur = mondeDepart[depart.pos].retirerEntite();
+
+        joueur->setPosition(dest.pos);
+        mondeArrivee[dest.pos].setEntite(joueur);
+
+        idCourant = dest.idMonde;
+        chemin = dest.chemin;
+    } else {
+        mondeDepart.deplacerEntite(depart.pos, dest.pos);
+    }
+
+    appliquerSol(dest);
+        
+}
+
+void Level::appliquerSol(const Deplacement &deplacement)
+{
+    Monde& monde = (*this)[deplacement.idMonde];
+    Case & c = monde[deplacement.pos];
+    Entite* entite = c.getEntite();
+
+    if(entite == nullptr) return;
+
+    if(c.getSol() == Sol::Neige && entite->absorberNeige()){
+        c.setSol(Sol::Vide);
+    } else if (c.getSol() == Sol::Chaud && entite->fondre())
+    {
+        monde.supprimerEntite(deplacement.pos);
+    }
+    
 }
