@@ -119,48 +119,6 @@ void Monde::deplacerEntite(const Position &depart, const Position &arrivee)
     e->setPosition(arrivee);
     
 }
-/*
-bool Monde::deplacerJoueur(Direction d)
-{
-    Entite *joueur = getJoueur();
-    if(joueur == nullptr)
-        return false;
-
-    return pousserObjet(joueur->getPosition(),d);
-
-}
-bool Monde::pousserObjet(const Position &p, Direction d)
-{
-    Position suivante = p + deplacement(d);
-    if(!contient(suivante) || (*this)[suivante].getSol() == Sol::Mur)
-        return false;
-
-    Entite * obstacle = (*this)[suivante].getEntite();
-    if(obstacle != nullptr)
-    {
-       //L'objet peut il accueillir l'objet qui avance? (empilement)
-       Entite *arrivant = (*this)[p].getEntite();
-       if(obstacle->accueillir(*arrivant))
-        {
-            supprimerEntite(p);
-            return true;
-        }
-        if(!obstacle->estPoussable())
-            return false;
-        if(! pousserObjet(suivante,d))
-            return false;
-    }
-
-    deplacerEntite(p, suivante);
-
-    Case &arrive = (*this)[suivante];
-    if(arrive.getSol() == Sol::Neige && arrive.getEntite()->absorberNeige())
-        arrive.setSol(Sol::Vide);
-    else if(arrive.getSol() == Sol::Chaud && arrive.getEntite()->fondre())
-        supprimerEntite(suivante);
-    return true;
-
-}*/
 
 Position Monde::positionEntree(int idMondeRetour) const {
     for (Entite * e: getEntites()){
