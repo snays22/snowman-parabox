@@ -57,6 +57,12 @@ int main(int argc, char const *argv[])
         "Snowman Parabox");
     
     fenetre.setFramerateLimit(60);
+    sf::VideoMode ecran = sf::VideoMode::getDesktopMode();
+    sf::Vector2i position(
+        (ecran.width - fenetre.getSize().x ) / 2,
+        (ecran.height - fenetre.getSize().y) / 2
+    );
+    fenetre.setPosition(position);
 
     Vue vue(fenetre);
     Controleur controleur(fenetre, level);
