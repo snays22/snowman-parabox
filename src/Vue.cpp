@@ -11,7 +11,8 @@ const sf::Color COULEUR_BOITE(90, 120, 200);    // bleu
 const sf::Color COULEUR_CIBLE(200, 40, 40);   // rouge : toutes les cibles
 Vue::Vue(sf::RenderWindow & fenetre): fenetre{fenetre}
 {
-
+    texturesBoites.resize(4);
+    chargerTextureBoites();
 }
 void Vue::dessiner(const Monde & monde)
 {
@@ -81,8 +82,15 @@ void Vue::dessinerEntites(const Monde& monde)
                 break;
             }
             case FormeObjet::Carre: {
-                sf::RectangleShape forme(sf::Vector2f(cote, cote));
-                dessinerRempli(forme, e->getPosition(), couleur);
+                const Boite * boite = dynamic_cast<const Boite*>(e);
+
+                if(boite != nullptr){
+                    dessinerBoite(*boite);
+                } else {
+                    sf::RectangleShape forme(sf::Vector2f(cote, cote));
+                    dessinerRempli(forme, e->getPosition(), couleur);
+                }
+
                 break;
             }
             case FormeObjet::Personne: {
@@ -111,7 +119,8 @@ void Vue::dessinerBoule(const BouleNeige& boule)
     }
     
 }
-sf::Color Vue::couleurSol(Sol sol ) const
+
+sf::Color Vue::couleurSol(Sol sol) const
 {
     switch (sol)
     {
@@ -152,48 +161,45 @@ void Vue::dessinerRempli(sf::Shape& forme, const Position& pos, sf::Color couleu
     fenetre.draw(forme);
 }
 
-void Vue::dessinerOuverture(const Boite& boite)
-{
-    Position pos = boite.getPosition();
-
-    sf::RectangleShape ouverture;
-
-    ouverture.setFillColor(sf::Color::Black);
-
-    switch (boite.getOuverture())
+void Vue::chargerTextureBoites(){
+    if (!texturesBoites[0].loadFromFile("res/boite_haut.png") ||
+        !texturesBoites[1].loadFromFile("res/boite_bas.png") ||
+        !texturesBoites[2].loadFromFile("res/boite_gauche.png") ||
+        !texturesBoites[3].loadFromFile("res/boite_droite.png"))
     {
-        case Direction::Haut:
-            ouverture.setSize({20.f, 8.f});
-            ouverture.setPosition(
-                pos.x * tailleCase + 22.f,
-                pos.y * tailleCase
-            );
-            break;
+        throw std::runtime_error("Vue::chargerTextureBoite : Impossible de charger les textures des boites");
+    }
+    
+}
 
-        case Direction::Bas:
-            ouverture.setSize({20.f, 8.f});
-            ouverture.setPosition(
-                pos.x * tailleCase + 22.f,
-                (pos.y + 1) * tailleCase - 8.f
-            );
-            break;
-
-        case Direction::Gauche:
-            ouverture.setSize({8.f, 20.f});
-            ouverture.setPosition(
-                pos.x * tailleCase,
-                pos.y * tailleCase + 22.f
-            );
-            break;
-
-        case Direction::Droite:
-            ouverture.setSize({8.f, 20.f});
-            ouverture.setPosition(
-                (pos.x + 1) * tailleCase - 8.f,
-                pos.y * tailleCase + 22.f
-            );
-            break;
+void Vue::dessinerBoite(const Boite &boite)
+{
+    int indice = 0;
+    switch (boite.getOuverture()){
+    case Direction::Haut : indice =0;
+        break;
+    case Direction::Bas : indice = 1; 
+        break;
+    case Direction::Gauche : indice =2;
+        break;
+    case Direction::Droite : indice =3;
+        break;
     }
 
-    fenetre.draw(ouverture);
+    sf::Sprite sprite(texturesBoites[indice]);
+
+    sprite.setPosition(
+        boite.getPosition().x * tailleCase,
+        boite.getPosition().y * tailleCase
+    );
+
+
+    sf::Vector2 tailleImage = texturesBoites[indice].getSize();
+
+    sprite.setScale(
+        tailleCase / tailleImage.x,
+        tailleCase / tailleImage.y
+    );
+
+    fenetre.draw(sprite);
 }
