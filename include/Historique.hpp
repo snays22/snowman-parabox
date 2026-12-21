@@ -7,8 +7,8 @@ class Level;
 
 class Historique {
     private :
-        vector<Level> undoStack; // ctrl + Z état pour revenir en arrière
-        vector<Level> redoStack; // ctrl + Y (etat que l'on avait annulé mais qu'on rejoue)
+        std::vector<Level> undoStack; // ctrl + Z état pour revenir en arrière
+        std::vector<Level> redoStack; // ctrl + Y (etat que l'on avait annulé mais qu'on rejoue)
 
     public : 
     Historique() = default;
@@ -34,29 +34,3 @@ case Event::KeyPressed:
     break;
 
 */
-
-
-#ifndef GAME_HPP
-#define GAME_HPP
-
-#include "Historique.hpp"
-
-class Level;
-
-class Game
-{
-private:
-    Historique history;
-    Level level;
-public:
-    Game(/* args */);
-    ~Game();
-
-    void undo() {history.undo(level);}
-    void redo() {history.redo(level);}
-};
-
-
-
-
-#endif
