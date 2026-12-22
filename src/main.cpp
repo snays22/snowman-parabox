@@ -1,62 +1,60 @@
 #include <iostream>
+#include <exception>
 #include <SFML/Graphics.hpp>
+
 #include "Level.hpp"
-#include "LevelBuilder.hpp"
 #include "Vue.hpp"
 #include "Controleur.hpp"
 #include "Parser.hpp"
 
 static const int TAILLE_CASE = 64;
 
-
-// monde 0 : racine 7x7 ; monde 1 : interieur de la boite
-static Level construireNiveauTest()
+int main()
 {
-    LevelBuilder b;
-    b.addMonde(AUCUN_PARENT, 7, 7);
-    b.addMonde(0,5,5);
-    
-    ajouterCadre(b,0,7,7);
-    ajouterCadre(b, 1,5,5);
+    try
+    {
+        // Chargement du niveau depuis le fichier texte.
+        Level level = Parser::charger("levels/niveau1.txt");
+        // Récupération du monde courant.
+        const Monde& depart = level[level.getIdCourant()];
 
-    b.addNeige(0, Position{2, 4})
-     .addChaud(0,Position{3,4})
-     .addJoueur(0, Position{1, 1})
-     .addBouleDeNeige(0, Position{2, 2}, TailleNeige::Petite)
-     .addBloc(0, Position{4, 2})
-     .addBoite(0, Position{4,3},1, Direction::Bas)
-     .addCible(0, Position{5, 5}, TypeCible::Rond)
-     .addCible(0, Position{5, 1}, TypeCible::Carre)
-     .addCible(0, Position{1, 5}, TypeCible::Personne);
+        // Création de la fenêtre.
+        sf::RenderWindow fenetre(
+            sf::VideoMode(
+                depart.getNBColonnes() * TAILLE_CASE,
+                depart.getNBLignes() * TAILLE_CASE
+            ),
+            "Snowman Parabox"
+        );
 
-    b.addBouleDeNeige(1, Position{2,2}, TailleNeige::Moyenne);
-    b.addBoite(1,Position{3,2},0 ,Direction::Gauche);
+        fenetre.setFramerateLimit(60);
 
-    return b.build();
-}
+        sf::VideoMode mode = sf::VideoMode::getDesktopMode();
 
+        fenetre.setPosition(sf::Vector2i(
+            (mode.width - fenetre.getSize().x) / 2,
+            (mode.height - fenetre.getSize().y) / 2
+        ));
 
+        Vue vue(fenetre);
+        Controleur controleur(fenetre, level);
 
-int main(int argc, char const *argv[])
-{
-    Level level = construireNiveauTest();
-    const Monde& depart = level[level.getIdCourant()];
+        // Boucle principale.
+        while (fenetre.isOpen())
+        {
+            controleur.traiterEvenements();
 
-    sf::RenderWindow fenetre(
-        sf::VideoMode(depart.getNBColonnes() * TAILLE_CASE,
-            depart.getNBLignes() * TAILLE_CASE), 
-        "Snowman Parabox");
-    
-    fenetre.setFramerateLimit(60);
+            fenetre.clear();
 
-    Vue vue(fenetre);
-    Controleur controleur(fenetre, level);
+            vue.dessiner(level[level.getIdCourant()]);
 
-    while (fenetre.isOpen()) {
-        controleur.traiterEvenements();
-        fenetre.clear();
-        vue.dessiner(level[level.getIdCourant()]);
-        fenetre.display();
+            fenetre.display();
+        }
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Erreur : " << e.what() << std::endl;
+        return 1;
     }
 
     return 0;

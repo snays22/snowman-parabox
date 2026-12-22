@@ -106,7 +106,7 @@ Level LevelBuilder::build(){
     return l;
 }
 
-LevelBuilder::LevelBuilder() : idCourant{-1}{}
+LevelBuilder::LevelBuilder() : idCourant{0}{}
 
 LevelBuilder::~LevelBuilder(){
     for (size_t i = 0; i < mondes.size(); i++)
