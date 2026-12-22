@@ -4,19 +4,10 @@
 #include "LevelBuilder.hpp"
 #include "Vue.hpp"
 #include "Controleur.hpp"
+#include "Parser.hpp"
 
 static const int TAILLE_CASE = 64;
 
-static void ajouterCadre(LevelBuilder & b, int idMonde, int colonnes, int lignes ){
-    for(int x =0; x < colonnes; x++){
-        b.addMur(idMonde, Position{x,0});
-        b.addMur(idMonde, Position{x, lignes-1});
-    }
-    for(int y = 1 ; y < lignes -1; y++){
-        b.addMur(idMonde, Position{0, y});
-        b.addMur(idMonde, Position{colonnes - 1, y});
-    }
-}
 
 // monde 0 : racine 7x7 ; monde 1 : interieur de la boite
 static Level construireNiveauTest()

@@ -1,0 +1,10 @@
+// Niveau 1 - Premier pas
+// Symbole provisoire : 
+// # = Mur, . = Sol, J = joueur , @ = objectif
+niveau 1
+monde 0 -1
+J.....
+......
+.....@
+fin
+finniveau
