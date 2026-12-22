@@ -95,6 +95,11 @@ Level LevelBuilder::build(){
         
     }
     // Vérification des objectifs
+
+    if (objectifs.empty()) {
+        throw std::runtime_error("LevelBuilder::build: Impossible de construire le niveau : aucune cible n'a été définie.");
+    }
+
     for (const Cible& c : objectifs){
         if (!idValide(c.getIdMonde())){
             throw std::logic_error(" LevelBuilder::build : cible vers un monde inexistant");

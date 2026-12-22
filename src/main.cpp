@@ -1,5 +1,7 @@
 #include <iostream>
 #include <exception>
+#include <vector>
+#include <string>
 #include <SFML/Graphics.hpp>
 
 #include "Level.hpp"
@@ -9,41 +11,98 @@
 
 static const int TAILLE_CASE = 64;
 
+// Centre la fenêtre sur l'écran.
+void centrerFenetre(sf::RenderWindow& fenetre)
+{
+    sf::VideoMode mode = sf::VideoMode::getDesktopMode();
+
+    fenetre.setPosition(sf::Vector2i(
+        (mode.width - fenetre.getSize().x) / 2,
+        (mode.height - fenetre.getSize().y) / 2
+    ));
+}
+
+// Adapte la fenêtre aux dimensions du niveau.
+void configurerFenetre(sf::RenderWindow& fenetre, const Level& level)
+{
+    const Monde& monde = level[level.getIdCourant()];
+
+    fenetre.create(
+        sf::VideoMode(
+            monde.getNBColonnes() * TAILLE_CASE,
+            monde.getNBLignes() * TAILLE_CASE
+        ),
+        "Snowman Parabox"
+    );
+
+    fenetre.setFramerateLimit(60);
+    centrerFenetre(fenetre);
+}
+
 int main()
 {
     try
     {
-        // Chargement du niveau depuis le fichier texte.
-        Level level = Parser::charger("levels/niveau1.txt");
-        // Récupération du monde courant.
-        const Monde& depart = level[level.getIdCourant()];
+        // Liste des fichiers de niveaux.
+        std::vector<std::string> fichiersNiveaux = {
+            "levels/niveau1.txt",
+            "levels/niveau2.txt",
+            "levels/niveau3.txt"
+        };
+
+        // Indice du niveau actuel.
+        int indiceNiveau = 0;
+
+        // Vérification de la présence des niveaux.
+        if (fichiersNiveaux.empty())
+        {
+            std::cout << "Aucun niveau disponible." << std::endl;
+            return 0;
+        }
+
+        // Chargement du premier niveau.
+        Level level = Parser::charger(fichiersNiveaux[indiceNiveau]);
 
         // Création de la fenêtre.
-        sf::RenderWindow fenetre(
-            sf::VideoMode(
-                depart.getNBColonnes() * TAILLE_CASE,
-                depart.getNBLignes() * TAILLE_CASE
-            ),
-            "Snowman Parabox"
-        );
+        sf::RenderWindow fenetre;
+        configurerFenetre(fenetre, level);
 
-        fenetre.setFramerateLimit(60);
-
-        sf::VideoMode mode = sf::VideoMode::getDesktopMode();
-
-        fenetre.setPosition(sf::Vector2i(
-            (mode.width - fenetre.getSize().x) / 2,
-            (mode.height - fenetre.getSize().y) / 2
-        ));
-
+        // Création de la vue et du contrôleur.
         Vue vue(fenetre);
         Controleur controleur(fenetre, level);
 
-        // Boucle principale.
+        // Boucle principale du jeu.
         while (fenetre.isOpen())
         {
+            // Gestion des événements.
             controleur.traiterEvenements();
 
+            // Vérification de la réussite du niveau.
+            if (level.estResolut())
+            {
+                std::cout << "Niveau " << indiceNiveau + 1
+                          << " réussi !" << std::endl;
+
+                indiceNiveau++;
+
+                // Vérification de la fin du jeu.
+                if (indiceNiveau >= static_cast<int>(fichiersNiveaux.size()))
+                {
+                    std::cout << "Bravo ! Tous les niveaux sont terminés !"
+                              << std::endl;
+
+                    fenetre.close();
+                    continue;
+                }
+
+                // Chargement du niveau suivant.
+                level = Parser::charger(fichiersNiveaux[indiceNiveau]);
+
+                // Adaptation de la fenêtre.
+                configurerFenetre(fenetre, level);
+            }
+
+            // Affichage du niveau.
             fenetre.clear();
 
             vue.dessiner(level[level.getIdCourant()]);
