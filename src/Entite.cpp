@@ -72,10 +72,10 @@ void Boite::afficher(ostream& out) const {
 Bloc::afficher(out);
     out << ", idMondeInterieur = " << idMondeInterieur;
 }
-bool Boite::estEntrable() const
-{
-    return true;
-}
+// bool Boite::estEntrable() const
+// {
+//     return true;
+// }
 
 Position Boite::positionOuverture() const
 {

@@ -151,10 +151,7 @@ bool Level::entrerDansBoite(const Deplacement &depart, Deplacement &dest)
     Boite * boite = dynamic_cast<Boite*>(entite);
 
     if(boite == nullptr) return false;
-
-    // seul le joueur peut entrer dans la boite pour le moment
-    if(entite->getForme() !=FormeObjet::Personne)
-        return false;
+   
     int idFils = boite->getIdMondeInterieur();
 
     if(!idValide(idFils)) return false;

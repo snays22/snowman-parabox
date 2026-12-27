@@ -1,14 +1,14 @@
 #ifndef HISTORIQUE_HPP
 #define HISTORIQUE_HPP
 
-#include <vector>
+#include <stack>
 
 class Level;
 
 class Historique {
     private :
-        std::vector<Level> undoStack; // ctrl + Z état pour revenir en arrière
-        std::vector<Level> redoStack; // ctrl + Y (etat que l'on avait annulé mais qu'on rejoue)
+        std::stack<Level> undoStack; // ctrl + Z état pour revenir en arrière
+        std::stack<Level> redoStack; // ctrl + Y (etat que l'on avait annulé mais qu'on rejoue)
 
     public : 
     Historique() = default;

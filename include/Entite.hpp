@@ -65,8 +65,8 @@ class Boite : public Bloc {
         Direction getOuverture() const;
 
         void afficher(std::ostream& out) const override;
-        bool estEntrable() const  override ;
-
+        bool estEntrable() const  override {return true;}
+        bool estPoussable() const override {return false;}
         Position positionOuverture() const;
 };
 
