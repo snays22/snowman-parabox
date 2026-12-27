@@ -37,7 +37,7 @@ bool Parser::lireLigne(string& ligne) {
         numLigne++;
 
         if (!ligne.empty() && ligne.back() == '\r')
-            ligne.pop_back(); // fichiers Windows
+            ligne.pop_back();
 
         if (!ligne.empty())
             return true;
@@ -147,23 +147,18 @@ void Parser::placerSymbole(int idMonde, char symbole, const Position& pos) {
         case 'H': builder.addChaud(idMonde, pos); break;
         case '@': builder.addJoueur(idMonde, pos); break;
         case 'B': builder.addBloc(idMonde, pos); break;
-
         case '1':
             builder.addBouleDeNeige(idMonde, pos, TailleNeige::Petite);
             break;
-
         case '2':
             builder.addBouleDeNeige(idMonde, pos, TailleNeige::Moyenne);
             break;
-
         case '3':
             builder.addBouleDeNeige(idMonde, pos, TailleNeige::Grande);
             break;
-
         case 'R': builder.addCible(idMonde, pos, TypeCible::Rond); break;
         case 'C': builder.addCible(idMonde, pos, TypeCible::Carre); break;
         case 'P': builder.addCible(idMonde, pos, TypeCible::Personne); break;
-
         default:
             throw erreur(string("symbole inconnu : '") + symbole + "'");
     }
