@@ -3,12 +3,14 @@
 #include <SFML/Graphics.hpp>
 #include "Level.hpp"
 #include "Direction.hpp"
+#include "Jeu.hpp"
 
 class Controleur{
 
     private:
         sf::RenderWindow & fenetre;
         Level & level;
+        Jeu & jeu;
 
     public:
         Controleur(sf::RenderWindow& fenetre, Level& level);

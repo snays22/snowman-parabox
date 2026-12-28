@@ -186,8 +186,7 @@ bool LevelBuilder::verifierBoiteRetour() const
         {
             Boite * b = dynamic_cast<Boite*>(e);
             if (b == nullptr) continue;
-           
-           
+
         }
         
     }

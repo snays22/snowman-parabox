@@ -5,6 +5,7 @@
 
 #include "Historique.hpp"
 #include "Level.hpp"
+#include "Parser.hpp"
 
 class Jeu
 {
@@ -12,11 +13,15 @@ private:
     Historique history;
     Level level;
 public:
-    Jeu(/* args */);
-    ~Jeu();
-
-    void undo() {history.undo(level);}
-    void redo() {history.redo(level);}
+    explicit Jeu();
+    Jeu(const Jeu&) = delete;
+    Jeu& operator=(const Jeu&) = delete;
+    virtual ~Jeu();
+    
+    bool jouer(Direction d);
+    void undo();
+    void redo();
+    bool niveauSuivant();
 };
 
 
