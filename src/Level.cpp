@@ -122,6 +122,16 @@ bool Level::trouverPlace(const Deplacement &depart, Deplacement &dest){
         dest = depart;
         return true;
     }
+
+    //Cas Particulier : boule de neige
+    BouleNeige* bouleObstacle = dynamic_cast<BouleNeige*>(obstacle);
+    if(bouleObstacle !=nullptr){
+        if(fusionPossible(depart)){
+            dest = depart;
+            return true;
+        }
+            
+    }
     // l'obstacle peut etre pousser
     if (obstacle->estPoussable()){
         Deplacement obstacleDepart = depart;
@@ -189,10 +199,23 @@ void Level::deplacer(const Deplacement &depart, const Deplacement &dest)
     if(entite == nullptr) 
         throw runtime_error("Level::deplacer : Aucune entite a deplacer");
 
-    if(!mondeArrivee.contient(dest.pos) || 
-        !mondeArrivee[dest.pos].estLibre())
-        throw runtime_error(" Level::deplacer : Case d'arrivee indisponible");
+    if(!mondeArrivee.contient(dest.pos))
+        throw runtime_error(" Level::deplacer : Position d'arrivee invalide");
     
+    //Cas particulier : fusion boules de neige    
+    BouleNeige* bouleArrivante = dynamic_cast<BouleNeige*>(entite);
+    BouleNeige* bouleObstacle = dynamic_cast<BouleNeige*>(mondeArrivee[dest.pos].getEntite());
+
+    if(bouleArrivante != nullptr && bouleObstacle != nullptr){
+        if(bouleObstacle->accueillir(*bouleArrivante)){
+            mondeDepart.supprimerEntite(depart.pos);
+            return;
+        }
+    }
+
+    if(!mondeArrivee[dest.pos].estLibre()) 
+        return throw runtime_error("Level::deplacer: Case d'arriver indisponible");
+
     // deplacement dans une autre monde
     if (depart.idMonde != dest.idMonde){
         if(entite->getForme() != FormeObjet::Personne)
@@ -228,4 +251,28 @@ void Level::appliquerSol(const Deplacement &deplacement)
         monde.supprimerEntite(deplacement.pos);
     }
     
+}
+
+bool Level::fusionPossible(const Deplacement &depart) const {
+    if(!idValide(depart.idMonde)) return false;
+    const Monde& monde = (*this)[depart.idMonde];
+
+    if(!monde.contient(depart.pos)) return false;
+
+    Entite* obstacle = monde[depart.pos].getEntite();
+    BouleNeige * bouleObstacle = dynamic_cast<BouleNeige*>(obstacle);
+
+    if(bouleObstacle ==  nullptr) return false;
+
+    Position posArrivante = depart.pos - deplacement(depart.direction);
+
+    if(!monde.contient(posArrivante)) return false;
+
+    Entite* entiteArrivante = monde[posArrivante].getEntite();
+    BouleNeige * bouleArrivante = dynamic_cast<BouleNeige*>(entiteArrivante);
+
+    if(bouleArrivante == nullptr) return false;
+
+    //on verifie que la fusion est possible sans modifier les boules.
+    return bouleObstacle->getPile().size() + bouleArrivante->getPile().size() <= 3;
 }

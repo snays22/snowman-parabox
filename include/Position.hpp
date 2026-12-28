@@ -13,6 +13,10 @@ struct Position {
     {
         return Position{x+autre.x, y+autre.y};
     }
+    Position operator-(const Position& autre) const
+    {
+        return Position{x - autre.x, y - autre.y};
+    }
 };
 
 

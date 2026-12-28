@@ -27,7 +27,7 @@ class Entite {
         virtual bool absorberNeige();
         virtual bool fondre();
         virtual bool accueillir(Entite & arrivant);
-        virtual   bool estBonhomme() const;
+        virtual bool estBonhomme() const;
         
         
 };

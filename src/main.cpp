@@ -47,7 +47,16 @@ int main()
         std::vector<std::string> fichiersNiveaux = {
             "levels/niveau1.txt",
             "levels/niveau2.txt",
-            "levels/niveau3.txt"
+            "levels/niveau3.txt",
+            "levels/niveau4.txt",
+            "levels/niveau5.txt",
+            "levels/niveau6.txt",
+            "levels/niveau7.txt",
+            "levels/niveau8.txt",
+            "levels/niveau9.txt",
+            "levels/niveau10.txt",
+            "levels/niveau11.txt",
+            "levels/niveau12.txt"
         };
 
         // Indice du niveau actuel.
