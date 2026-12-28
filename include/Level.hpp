@@ -34,7 +34,7 @@ private:
     bool entrerDansBoite(const Deplacement& depart, Deplacement & dest);
     void deplacer(const Deplacement& depart, const Deplacement & dest);
     void appliquerSol(const Deplacement& deplacement);
-
+    bool fusionPossible(const Deplacement& depart) const;
 public:
     Level(const Level& autre);
 

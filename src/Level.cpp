@@ -122,6 +122,16 @@ bool Level::trouverPlace(const Deplacement &depart, Deplacement &dest){
         dest = depart;
         return true;
     }
+
+    //Cas Particulier : boule de neige
+    BouleNeige* bouleObstacle = dynamic_cast<BouleNeige*>(obstacle);
+    if(bouleObstacle !=nullptr){
+        if(fusionPossible(depart)){
+            dest = depart;
+            return true;
+        }
+            
+    }
     // l'obstacle peut etre pousser
     if (obstacle->estPoussable()){
         Deplacement obstacleDepart = depart;
@@ -151,10 +161,7 @@ bool Level::entrerDansBoite(const Deplacement &depart, Deplacement &dest)
     Boite * boite = dynamic_cast<Boite*>(entite);
 
     if(boite == nullptr) return false;
-
-    // seul le joueur peut entrer dans la boite pour le moment
-    if(entite->getForme() !=FormeObjet::Personne)
-        return false;
+   
     int idFils = boite->getIdMondeInterieur();
 
     if(!idValide(idFils)) return false;
@@ -189,17 +196,32 @@ void Level::deplacer(const Deplacement &depart, const Deplacement &dest)
 
     Entite* entite = mondeDepart[depart.pos].getEntite();
 
-    if(entite == nullptr) 
+    if(entite == nullptr)
         throw runtime_error("Level::deplacer : Aucune entite a deplacer");
 
-    if(!mondeArrivee.contient(dest.pos) || 
-        !mondeArrivee[dest.pos].estLibre())
-        throw runtime_error(" Level::deplacer : Case d'arrivee indisponible");
-    
-    // deplacement dans une autre monde
+    if(!mondeArrivee.contient(dest.pos))
+        throw runtime_error("Level::deplacer : Position d'arrivee invalide");
+
+    // Cas particulier : fusion boules de neige
+    BouleNeige* bouleArrivante = dynamic_cast<BouleNeige*>(entite);
+    BouleNeige* bouleObstacle = dynamic_cast<BouleNeige*>(mondeArrivee[dest.pos].getEntite());
+
+    if(bouleArrivante != nullptr && bouleObstacle != nullptr){
+        if(bouleObstacle->accueillir(*bouleArrivante)){
+            mondeDepart.supprimerEntite(depart.pos);
+            return;
+        }
+    }
+
+    if(!mondeArrivee[dest.pos].estLibre())
+        return;
+
+    // Déplacement dans un autre monde
     if (depart.idMonde != dest.idMonde){
+
+        // Seul le joueur peut changer de monde
         if(entite->getForme() != FormeObjet::Personne)
-            throw runtime_error("Level::deplacer :Seul le joueur peut changer de monde.");
+            return;
 
         Entite * joueur = mondeDepart[depart.pos].retirerEntite();
 
@@ -208,12 +230,12 @@ void Level::deplacer(const Deplacement &depart, const Deplacement &dest)
 
         idCourant = dest.idMonde;
         chemin = dest.chemin;
+
     } else {
         mondeDepart.deplacerEntite(depart.pos, dest.pos);
     }
 
     appliquerSol(dest);
-        
 }
 
 void Level::appliquerSol(const Deplacement &deplacement)
@@ -231,4 +253,36 @@ void Level::appliquerSol(const Deplacement &deplacement)
         monde.supprimerEntite(deplacement.pos);
     }
     
+}
+
+bool Level::fusionPossible(const Deplacement &depart) const {
+    if(!idValide(depart.idMonde)) return false;
+    const Monde& monde = (*this)[depart.idMonde];
+
+    if(!monde.contient(depart.pos)) return false;
+
+    Entite* obstacle = monde[depart.pos].getEntite();
+    BouleNeige * bouleObstacle = dynamic_cast<BouleNeige*>(obstacle);
+
+    if(bouleObstacle ==  nullptr) return false;
+
+    Position posArrivante = depart.pos - deplacement(depart.direction);
+
+    if(!monde.contient(posArrivante)) return false;
+
+    Entite* entiteArrivante = monde[posArrivante].getEntite();
+    BouleNeige * bouleArrivante = dynamic_cast<BouleNeige*>(entiteArrivante);
+
+    if(bouleArrivante == nullptr) return false;
+
+  // Vérifier que la capacité maximale n'est pas dépassée.
+    if(bouleObstacle->getPile().size() + bouleArrivante->getPile().size() > 3)
+        return false;
+
+    // La boule arrivante doit être plus petite que celle qui accueille.
+    if(static_cast<int>(bouleArrivante->getTailleHaut()) >=
+       static_cast<int>(bouleObstacle->getTailleHaut()))
+        return false;
+
+    return true;
 }

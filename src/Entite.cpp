@@ -72,10 +72,10 @@ void Boite::afficher(ostream& out) const {
 Bloc::afficher(out);
     out << ", idMondeInterieur = " << idMondeInterieur;
 }
-bool Boite::estEntrable() const
-{
-    return true;
-}
+// bool Boite::estEntrable() const
+// {
+//     return true;
+// }
 
 Position Boite::positionOuverture() const
 {
@@ -172,6 +172,12 @@ bool BouleNeige::accueillir(Entite & arrivant){
 
     if(boule == nullptr || pile.size() + boule->getPile().size() > HAUTEURMAX)
         return false;
+
+    //la boule arrivante doit etre plus petite 
+    if(static_cast<int>(boule->getTailleHaut()) >= 
+        static_cast<int>(getTailleHaut())) return false;
+
+
     for(TailleNeige t: boule->getPile())
         empiler(t);
         

@@ -1,71 +1,129 @@
 #include <iostream>
+#include <exception>
+#include <vector>
+#include <string>
 #include <SFML/Graphics.hpp>
+
 #include "Level.hpp"
-#include "LevelBuilder.hpp"
 #include "Vue.hpp"
 #include "Controleur.hpp"
+#include "Parser.hpp"
 
 static const int TAILLE_CASE = 64;
 
-static void ajouterCadre(LevelBuilder & b, int idMonde, int colonnes, int lignes ){
-    for(int x =0; x < colonnes; x++){
-        b.addMur(idMonde, Position{x,0});
-        b.addMur(idMonde, Position{x, lignes-1});
-    }
-    for(int y = 1 ; y < lignes -1; y++){
-        b.addMur(idMonde, Position{0, y});
-        b.addMur(idMonde, Position{colonnes - 1, y});
-    }
+// Centre la fenêtre sur l'écran.
+void centrerFenetre(sf::RenderWindow& fenetre)
+{
+    sf::VideoMode mode = sf::VideoMode::getDesktopMode();
+
+    fenetre.setPosition(sf::Vector2i(
+        (mode.width - fenetre.getSize().x) / 2,
+        (mode.height - fenetre.getSize().y) / 2
+    ));
 }
 
-// monde 0 : racine 7x7 ; monde 1 : interieur de la boite
-static Level construireNiveauTest()
+// Adapte la fenêtre aux dimensions du niveau.
+void configurerFenetre(sf::RenderWindow& fenetre, const Level& level, int indiceNiveau)
 {
-    LevelBuilder b;
-    b.addMonde(AUCUN_PARENT, 7, 7);
-    b.addMonde(0,5,5);
-    
-    ajouterCadre(b,0,7,7);
-    ajouterCadre(b, 1,5,5);
+    const Monde& monde = level[level.getIdCourant()];
 
-    b.addNeige(0, Position{2, 4})
-     .addChaud(0,Position{3,4})
-     .addJoueur(0, Position{1, 1})
-     .addBouleDeNeige(0, Position{2, 2}, TailleNeige::Petite)
-     .addBloc(0, Position{4, 2})
-     .addBoite(0, Position{4,3},1, Direction::Bas)
-     .addCible(0, Position{5, 5}, TypeCible::Rond)
-     .addCible(0, Position{5, 1}, TypeCible::Carre)
-     .addCible(0, Position{1, 5}, TypeCible::Personne);
+    fenetre.create(
+        sf::VideoMode(
+            monde.getNBColonnes() * TAILLE_CASE,
+            monde.getNBLignes() * TAILLE_CASE
+        ),
+        "Snowman Parabox - Niveau " + std::to_string(indiceNiveau)
+    );
 
-    b.addBouleDeNeige(1, Position{2,2}, TailleNeige::Moyenne);
-    b.addBoite(1,Position{3,2},0 ,Direction::Gauche);
-
-    return b.build();
-}
-
-
-
-int main(int argc, char const *argv[])
-{
-    Level level = construireNiveauTest();
-    const Monde& depart = level[level.getIdCourant()];
-
-    sf::RenderWindow fenetre(
-        sf::VideoMode(depart.getNBColonnes() * TAILLE_CASE,
-            depart.getNBLignes() * TAILLE_CASE), 
-        "Snowman Parabox");
-    
     fenetre.setFramerateLimit(60);
+    centrerFenetre(fenetre);
+}
 
-    Vue vue(fenetre);
-    Controleur controleur(fenetre, level);
+int main()
+{
+    try
+    {
+        // Liste des fichiers de niveaux.
+        std::vector<std::string> fichiersNiveaux = {
+            "levels/niveau1.txt",
+            "levels/niveau2.txt",
+            "levels/niveau3.txt",
+            "levels/niveau4.txt",
+            "levels/niveau5.txt",
+            "levels/niveau6.txt",
+            "levels/niveau7.txt",
+            "levels/niveau8.txt",
+            "levels/niveau9.txt",
+            "levels/niveau10.txt",
+            "levels/niveau11.txt",
+            "levels/niveau12.txt"
+        };
 
-    while (fenetre.isOpen()) {
-        controleur.traiterEvenements();
-        fenetre.clear();
-        vue.dessiner(level[level.getIdCourant()]);
-        fenetre.display();
+        // Indice du niveau actuel.
+        int indiceNiveau = 0;
+
+        // Vérification de la présence des niveaux.
+        if (fichiersNiveaux.empty())
+        {
+            std::cout << "Aucun niveau disponible." << std::endl;
+            return 0;
+        }
+
+        // Chargement du premier niveau.
+        Level level = Parser::charger(fichiersNiveaux[indiceNiveau]);
+
+        // Création de la fenêtre.
+        sf::RenderWindow fenetre;
+        configurerFenetre(fenetre, level, indiceNiveau +1);
+
+        // Création de la vue et du contrôleur.
+        Vue vue(fenetre);
+        Controleur controleur(fenetre, level );
+
+        // Boucle principale du jeu.
+        while (fenetre.isOpen())
+        {
+            // Gestion des événements.
+            controleur.traiterEvenements();
+
+            // Vérification de la réussite du niveau.
+            if (level.estResolut())
+            {
+                std::cout << "Niveau " << indiceNiveau + 1
+                          << " réussi !" << std::endl;
+
+                indiceNiveau++;
+                
+
+                // Vérification de la fin du jeu.
+                if (indiceNiveau >= static_cast<int>(fichiersNiveaux.size()))
+                {
+                    std::cout << "Bravo ! Tous les niveaux sont terminés !"
+                              << std::endl;
+
+                    fenetre.close();
+                    continue;
+                }
+
+                // Chargement du niveau suivant.
+                level = Parser::charger(fichiersNiveaux[indiceNiveau]);
+
+                // Adaptation de la fenêtre.
+                configurerFenetre(fenetre, level, indiceNiveau +1);
+            }
+
+            // Affichage du niveau.
+            fenetre.clear();
+
+            vue.dessiner(level[level.getIdCourant()]);
+
+            fenetre.display();
+        }
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Erreur : " << e.what() << std::endl;
+        return 1;
     }
 
     return 0;
