@@ -23,7 +23,7 @@ void centrerFenetre(sf::RenderWindow& fenetre)
 }
 
 // Adapte la fenêtre aux dimensions du niveau.
-void configurerFenetre(sf::RenderWindow& fenetre, const Level& level)
+void configurerFenetre(sf::RenderWindow& fenetre, const Level& level, int indiceNiveau)
 {
     const Monde& monde = level[level.getIdCourant()];
 
@@ -32,7 +32,7 @@ void configurerFenetre(sf::RenderWindow& fenetre, const Level& level)
             monde.getNBColonnes() * TAILLE_CASE,
             monde.getNBLignes() * TAILLE_CASE
         ),
-        "Snowman Parabox"
+        "Snowman Parabox - Niveau " + std::to_string(indiceNiveau)
     );
 
     fenetre.setFramerateLimit(60);
@@ -74,11 +74,11 @@ int main()
 
         // Création de la fenêtre.
         sf::RenderWindow fenetre;
-        configurerFenetre(fenetre, level);
+        configurerFenetre(fenetre, level, indiceNiveau +1);
 
         // Création de la vue et du contrôleur.
         Vue vue(fenetre);
-        Controleur controleur(fenetre, level);
+        Controleur controleur(fenetre, level );
 
         // Boucle principale du jeu.
         while (fenetre.isOpen())
@@ -93,6 +93,7 @@ int main()
                           << " réussi !" << std::endl;
 
                 indiceNiveau++;
+                
 
                 // Vérification de la fin du jeu.
                 if (indiceNiveau >= static_cast<int>(fichiersNiveaux.size()))
@@ -108,7 +109,7 @@ int main()
                 level = Parser::charger(fichiersNiveaux[indiceNiveau]);
 
                 // Adaptation de la fenêtre.
-                configurerFenetre(fenetre, level);
+                configurerFenetre(fenetre, level, indiceNiveau +1);
             }
 
             // Affichage du niveau.

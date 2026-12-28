@@ -196,13 +196,13 @@ void Level::deplacer(const Deplacement &depart, const Deplacement &dest)
 
     Entite* entite = mondeDepart[depart.pos].getEntite();
 
-    if(entite == nullptr) 
+    if(entite == nullptr)
         throw runtime_error("Level::deplacer : Aucune entite a deplacer");
 
     if(!mondeArrivee.contient(dest.pos))
-        throw runtime_error(" Level::deplacer : Position d'arrivee invalide");
-    
-    //Cas particulier : fusion boules de neige    
+        throw runtime_error("Level::deplacer : Position d'arrivee invalide");
+
+    // Cas particulier : fusion boules de neige
     BouleNeige* bouleArrivante = dynamic_cast<BouleNeige*>(entite);
     BouleNeige* bouleObstacle = dynamic_cast<BouleNeige*>(mondeArrivee[dest.pos].getEntite());
 
@@ -213,13 +213,15 @@ void Level::deplacer(const Deplacement &depart, const Deplacement &dest)
         }
     }
 
-    if(!mondeArrivee[dest.pos].estLibre()) 
-        return throw runtime_error("Level::deplacer: Case d'arriver indisponible");
+    if(!mondeArrivee[dest.pos].estLibre())
+        return;
 
-    // deplacement dans une autre monde
+    // Déplacement dans un autre monde
     if (depart.idMonde != dest.idMonde){
+
+        // Seul le joueur peut changer de monde
         if(entite->getForme() != FormeObjet::Personne)
-            throw runtime_error("Level::deplacer :Seul le joueur peut changer de monde.");
+            return;
 
         Entite * joueur = mondeDepart[depart.pos].retirerEntite();
 
@@ -228,12 +230,12 @@ void Level::deplacer(const Deplacement &depart, const Deplacement &dest)
 
         idCourant = dest.idMonde;
         chemin = dest.chemin;
+
     } else {
         mondeDepart.deplacerEntite(depart.pos, dest.pos);
     }
 
     appliquerSol(dest);
-        
 }
 
 void Level::appliquerSol(const Deplacement &deplacement)
@@ -273,6 +275,14 @@ bool Level::fusionPossible(const Deplacement &depart) const {
 
     if(bouleArrivante == nullptr) return false;
 
-    //on verifie que la fusion est possible sans modifier les boules.
-    return bouleObstacle->getPile().size() + bouleArrivante->getPile().size() <= 3;
+  // Vérifier que la capacité maximale n'est pas dépassée.
+    if(bouleObstacle->getPile().size() + bouleArrivante->getPile().size() > 3)
+        return false;
+
+    // La boule arrivante doit être plus petite que celle qui accueille.
+    if(static_cast<int>(bouleArrivante->getTailleHaut()) >=
+       static_cast<int>(bouleObstacle->getTailleHaut()))
+        return false;
+
+    return true;
 }
