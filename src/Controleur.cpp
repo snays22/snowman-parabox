@@ -1,9 +1,9 @@
 #include "Controleur.hpp"
 #include <iostream>
 
-Controleur::Controleur(sf::RenderWindow& fenetre, Level & level): fenetre{fenetre},level{level}
+Controleur::Controleur(sf::RenderWindow& fenetre, Jeu& jeu)
+    : fenetre{fenetre}, jeu{jeu}
 {
-
 }
 void Controleur::traiterEvenements()
 {
@@ -35,15 +35,14 @@ void Controleur::gererTouche(sf::Keyboard::Key touche)
         case sf::Keyboard::Right: 
             deplacerJoueur(Direction::Droite);
             break;
-        case sf::Keyboard::Up: jeu.jouer(Direction::Haut);
+        //case sf::Keyboard::Up: jeu.jouer(Direction::Haut); break;
         case sf::Keyboard::Z : jeu.undo(); break;
         case sf::Keyboard::Y: jeu.redo(); break;
         default:
             break;
     }
 }
-void Controleur::deplacerJoueur(Direction d){
-    if(level.deplacerJoueur(d) && level.estResolut())
-        std::cout<<"NIVEAU REUSSI!"<<std::endl;
-    
+void Controleur::deplacerJoueur(Direction d)
+{
+    jeu.jouer(d);
 }

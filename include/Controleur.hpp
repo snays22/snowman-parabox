@@ -1,26 +1,23 @@
 #ifndef CONTROLEUR_HPP
 #define CONTROLEUR_HPP
+
 #include <SFML/Graphics.hpp>
-#include "Level.hpp"
 #include "Direction.hpp"
 #include "Jeu.hpp"
 
-class Controleur{
+class Controleur {
 
-    private:
-        sf::RenderWindow & fenetre;
-        Level & level;
-        Jeu & jeu;
+private:
+    sf::RenderWindow& fenetre;
+    Jeu& jeu;
 
-    public:
-        Controleur(sf::RenderWindow& fenetre, Level& level);
-        void traiterEvenements();
-    
-    private:
-        void gererTouche(sf::Keyboard::Key touche);
-        void deplacerJoueur(Direction d);
+public:
+    Controleur(sf::RenderWindow& fenetre, Jeu& jeu);
+    void traiterEvenements();
 
-
+private:
+    void gererTouche(sf::Keyboard::Key touche);
+    void deplacerJoueur(Direction d);
 };
 
 #endif
