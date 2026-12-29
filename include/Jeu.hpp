@@ -30,8 +30,11 @@ public:
     bool jouer(Direction d);
     void undo();
     void redo();
-
+    void rejouer();
     Level& getLevel() const;
+
+    unsigned int getIndiceNiveau() const;
+    unsigned int getNombreNiveaux() const;
 };
 
 #endif

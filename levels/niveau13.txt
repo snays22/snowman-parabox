@@ -1,0 +1,9 @@
+niveau 13
+monde -1
+........
+.@......
+..111...
+...NNN..
+.....R..
+fin
+finniveau

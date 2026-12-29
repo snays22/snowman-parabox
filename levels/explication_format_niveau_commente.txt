@@ -1,0 +1,142 @@
+# FORMAT D'UN FICHIER DE NIVEAU
+#
+# Fichier explicatif basé sur le fonctionnement réel de Parser.cpp.
+# ATTENTION : les lignes de commentaire commençant par # sont ici
+# uniquement documentaires. Le parser présenté ne les ignore pas :
+# ne copie donc pas ces commentaires dans un vrai fichier de niveau.
+#
+# ============================================================
+# 1. EN-TÊTE DU NIVEAU
+# ============================================================
+
+niveau 12
+# "niveau" annonce le début du fichier de niveau.
+# Le nombre est lu et vérifié : il doit être positif ou nul.
+# Dans le Parser.cpp présenté, ce numéro n'est ensuite pas conservé
+# dans l'objet Level.
+
+# ============================================================
+# 2. DÉCLARATION D'UN MONDE
+# ============================================================
+
+monde -1
+# La valeur après "monde" est l'identifiant du parent du monde.
+# -1 est une valeur spéciale : elle signifie "aucun parent".
+# IMPORTANT : le monde -1 N'EXISTE PAS.
+# Le monde racine reçoit quand même un véritable identifiant interne.
+#
+# Le Parser attribue les identifiants réels dans l'ordre de lecture :
+# premier monde lu : ID 0 ; deuxième monde : ID 1 ; troisième : ID 2 ; etc.
+# Ces identifiants réels sont ceux utilisés comme destinations des boîtes.
+
+# ============================================================
+# 3. GRILLE DU MONDE : SIGNIFICATION DES SYMBOLES
+# ============================================================
+#
+# .  : case vide (aucun élément n'est placé par le parser).
+# #  : mur.
+# N  : neige au sol.
+# H  : case chaude / sol chaud.
+# @  : joueur.
+# B  : bloc carré.
+# 1  : boule de neige de taille PETITE.
+# 2  : boule de neige de taille MOYENNE.
+# 3  : boule de neige de taille GRANDE.
+# R  : cible RONDE, destinée à recevoir un bonhomme de neige.
+# C  : cible CARRÉE, destinée à recevoir un objet carré.
+# P  : cible PERSONNE, destinée à recevoir le joueur.
+#
+# Chaque ligne de texte représente une ligne de la grille.
+# Chaque caractère représente une case.
+# Les coordonnées de la grille commencent à 0 :
+#   x = numéro de colonne (horizontal)
+#   y = numéro de ligne (vertical)
+#
+# Le parser ajoute ensuite un cadre de murs autour de la grille.
+# Il décale donc les positions des symboles de (+1, +1) dans le monde.
+
+..........
+.@........
+..##......
+....B.....
+..........
+....3.....
+..........
+
+# ============================================================
+# 4. DÉCLARATION DES BOÎTES
+# ============================================================
+#
+# Syntaxe :
+# boite X Y ID_MONDE_INTERIEUR DIRECTION
+#
+# X et Y : coordonnées de la boîte dans la grille écrite dans le fichier.
+# ID_MONDE_INTERIEUR : identifiant réel du monde dans lequel la boîte mène.
+# DIRECTION : direction de l'ouverture de la boîte.
+#
+# Directions acceptées exactement par le parser :
+# Haut, Bas, Gauche, Droite
+#
+# Comme pour les symboles de la grille, le parser décale la position
+# de la boîte de (+1, +1) pour tenir compte du cadre de murs.
+#
+# L'identifiant de destination doit désigner un monde existant.
+# Ne jamais utiliser -1 comme destination : -1 signifie "aucun parent".
+
+boite 7 2 1 Bas
+boite 2 6 2 Gauche
+
+# ============================================================
+# 5. FIN DU MONDE
+# ============================================================
+
+fin
+# "fin" termine la description du monde courant.
+# Le parser passe ensuite à la déclaration du monde suivant.
+
+# ============================================================
+# 6. AUTRES MONDES
+# ============================================================
+
+monde 0
+# Le parent de ce monde est le monde d'identifiant réel 0.
+
+..........
+..#.......
+..........
+....C.....
+..........
+boite 5 2 2 Droite
+fin
+
+monde 1
+# Le parent de ce monde est le monde d'identifiant réel 1.
+
+..........
+..N.......
+...2......
+.....1....
+.......R..
+..........
+boite 8 4 0 Haut
+fin
+
+monde 2
+# Le parent de ce monde est le monde d'identifiant réel 2.
+
+..........
+...P......
+..........
+..##......
+..........
+boite 1 4 0 Droite
+fin
+
+# ============================================================
+# 7. FIN DU NIVEAU
+# ============================================================
+
+finniveau
+# "finniveau" indique que tous les mondes du niveau ont été décrits.
+# Le parser demande alors au LevelBuilder de construire le Level
+# et de vérifier sa cohérence.

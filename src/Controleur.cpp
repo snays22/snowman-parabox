@@ -38,6 +38,7 @@ void Controleur::gererTouche(sf::Keyboard::Key touche)
         //case sf::Keyboard::Up: jeu.jouer(Direction::Haut); break;
         case sf::Keyboard::Z : jeu.undo(); break;
         case sf::Keyboard::Y: jeu.redo(); break;
+        case sf::Keyboard::R: jeu.rejouer(); break;
         default:
             break;
     }

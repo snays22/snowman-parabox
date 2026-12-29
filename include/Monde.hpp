@@ -11,6 +11,8 @@
 const int AUCUN_PARENT = -1;
 
 class Monde{
+    friend class Level;
+
     private:
         const int id;
         const int idParent;
@@ -21,7 +23,7 @@ class Monde{
 
         bool caseDisponible(const Position& pos) const;
 
-       Position positionEntree(int idMondeRetour) const ; //porte par laquelle on arrive en allant dans la direction d
+       Position positionEntree() const ; //porte par laquelle on arrive en allant dans la direction d
     public:
         Monde( int id,int idParent, int nbColonnes, int nbLignes); 
         Monde(const Monde&) = default;

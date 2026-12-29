@@ -27,6 +27,15 @@ Level &Jeu::getLevel() const
     return *courant;
 }
 
+unsigned int Jeu::getIndiceNiveau() const
+{
+    return indice;
+}
+unsigned int Jeu::getNombreNiveaux() const
+{
+    return fichiers.size();
+}
+
 bool Jeu::jouer(Direction d)
 {
     Level avant{*courant};
@@ -35,10 +44,6 @@ bool Jeu::jouer(Direction d)
         return false;
 
     history.sauvegarder(avant);
-
-    if(courant->estResolut()){
-        niveauSuivant();
-    }
 
     return true;
 }
@@ -75,6 +80,10 @@ void Jeu::redo()
 {
     if(courant != nullptr)
         history.redo(*courant);
+}
+
+void Jeu::rejouer(){
+    chargerNiveau(indice);
 }
 
 bool Jeu::niveauSuivant()

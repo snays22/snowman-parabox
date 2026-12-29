@@ -1,9 +1,9 @@
 #ifndef HISTORIQUE_HPP
 #define HISTORIQUE_HPP
 
+#include "Level.hpp"
 #include <stack>
 
-class Level;
 
 class Historique {
     private :

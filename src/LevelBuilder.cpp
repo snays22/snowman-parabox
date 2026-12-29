@@ -6,109 +6,24 @@
 #include <iostream>
 #include <stdexcept>
 
-Level LevelBuilder::build(){
-    //vérification de l'existence des mondes
-    if(mondes.empty()) 
-        throw std::logic_error("LevelBuilder::build :aucun monde");
+using namespace std;
 
-    // Vérification du monde courant
-    if(!idValide(idCourant)) 
-        throw std::logic_error("monde courant inconnu");
+Level LevelBuilder::build()
+{
+    if (mondes.empty())
+        throw logic_error("LevelBuilder : aucun monde");
 
-    // vérification des cohérences entre id parent et monde interieur
-    for (const Monde *m :  mondes){
-        // Vérification de l'existense du monde parent
-        int p = m->getIdParent();
-        if(p!=-1 && !idValide(p)) 
-            throw std::logic_error("LevelBuilder::build :parent inconnu");
+    if (!idValide(idCourant))
+        throw logic_error("LevelBuilder : monde courant inconnu");
 
-        // Parcours des cases du monde pour trouver les boites
-        for (int y = 0; y < m->getNBLignes(); y++){
-            for (int x = 0; x < m->getNBColonnes(); x++){
-                const Entite *e = (*m)[Position{x,y}].getEntite(); 
-                const Boite *b = dynamic_cast<const Boite*>(e);
-                
-                if (b == nullptr) continue;
-
-                int idDestination = b->getIdMondeInterieur();
-                
-                // Vérification de l'existense du monde de destination
-                if (!idValide(idDestination))
-                    throw std::logic_error( "LevelBuilder::build: boite vers un monde inexistant");
-
-
-                // Vérification de la présence d'une boite retour
-                // une boite qui pointe vers son propre monde fait exception
-                if (idDestination == m->getId()){
-                    // on vérifie tout de même que l'entée de la boite est accessible
-                    Position entree = b->positionOuverture();
-
-                    if(!mondes[idDestination]->contient(entree))
-                        throw std::logic_error("LevelBuilder::build : passage hors monde (monde boucle)");
-
-
-                    const Case& c = (*mondes[idDestination])[entree];
-
-                    if(c.getSol() == Sol::Mur){
-                        throw std::logic_error("LevelBuilder::build : passage de la boite face à un mur (monde boucle)");
-                    }
-
-                    continue;
-                }
-                
-                const Monde* mondeDestination = mondes[idDestination];
-                bool retourTrouve = false;
-
-                //Recherche d'une boite retour dans le monde destination
-                // qui pointe vers le monde de départ
-                
-                for (Entite *entiteRetour : mondeDestination->getEntites())
-                {
-                    const Boite *retour = dynamic_cast<const Boite*>(entiteRetour);
-
-                    if(retour == nullptr) continue;
-
-                    if(retour->getIdMondeInterieur() == m->getId()){
-                        retourTrouve = true;
-                        // Vérification du passage devant la boite retour
-                        Position entree = retour->positionOuverture();
-
-                        if(!mondes[idDestination]->contient(entree))
-                            throw std::logic_error("LevelBuilder::build : passage hors monde");
-
-
-                        const Case& c = (*mondes[idDestination])[entree];
-
-                        if(c.getSol() == Sol::Mur){
-                            throw std::logic_error("LevelBuilder::build : passage de la boite face à un mur");
-                        }
-
-                        break;
-                    }
-                }
-                // Aucune boite retour trouvée
-                if(!retourTrouve)
-                throw std::logic_error("LevelBuilder::build : boite retour manquante");
-                
-            }
-        }
-        
-    }
-    // Vérification des objectifs
-
-    if (objectifs.empty()) {
-        throw std::runtime_error("LevelBuilder::build: Impossible de construire le niveau : aucune cible n'a été définie.");
+    for (const Monde* m : mondes) {
+        verifierPassagesMonde(*m);
+        verifierObjetsMonde(*m);
     }
 
-    for (const Cible& c : objectifs){
-        if (!idValide(c.getIdMonde())){
-            throw std::logic_error(" LevelBuilder::build : cible vers un monde inexistant");
-        }
-    }
+    verifierObjectifs();
 
-    //construction du niveau après vérification
-    Level l(idCourant, mondes, objectifs);
-    return l;
+    return Level(idCourant, mondes, objectifs);
 }
 
 LevelBuilder::LevelBuilder() : idCourant{0}{}
@@ -138,65 +53,155 @@ bool LevelBuilder::idValide(int idMonde) const {
 
 }
 
-bool LevelBuilder::verifierPassage() const{
-    for (const Monde* monde : mondes){
-        for(int y =0; y < monde->getNBLignes(); y++){
-            for(int x =0 ; x < monde->getNBColonnes(); x++){
-                Position pos{x,y};
+void LevelBuilder::verifierParent(const Monde& m) const
+{
+    int parent = m.getIdParent();
 
-                const Entite* entite = (*monde)[pos].getEntite();
-                const Boite* boite = dynamic_cast<const Boite*>(entite);
+    if (parent != -1 && !idValide(parent))
+        throw logic_error("LevelBuilder : monde parent inconnu");
+}
 
-                if(boite == nullptr) continue;
+void LevelBuilder::verifierPassagesMonde(const Monde& m) const
+{
+    verifierParent(m);
 
-                int idInterieur = boite->getIdMondeInterieur();
+    for (Entite* e : m.getEntites()) {
+        const Boite* b = dynamic_cast<const Boite*>(e);
 
-                if(!idValide(idInterieur)) return false;
+        if (b != nullptr)
+            verifierBoite(m, *b);
+    }
+}
 
-                const Monde& interieur = *mondes[idInterieur];
-                bool retourTrouve =false;
-                for(Entite* e : interieur.getEntites()){
-                    const Boite * retour = dynamic_cast<const Boite*>(e);
-                    
-                    if(retour == nullptr) continue;
-                    if(retour->getIdMondeInterieur() != monde->getId())
-                        continue;
-                    
-                    Position entree = retour->positionOuverture();
+void LevelBuilder::verifierBoite(const Monde& m, const Boite& b) const
+{
+    int id = b.getIdMondeInterieur();
 
-                    if(!interieur.contient(entree)) continue;
+    if (!idValide(id))
+        throw logic_error("LevelBuilder : monde destination inconnu");
 
-                    const Case& caseEntree = interieur[entree];
+    const Monde& destination = *mondes[id];
 
-                    if(caseEntree.getSol() == Sol::Mur) continue;
+    if (id != m.getId())
+        verifierBoiteRetour(destination);
 
-                    if(caseEntree.getEntite() != nullptr) continue;
+    verifierEntree(m, b);
+}
 
-                    retourTrouve = true;
+void LevelBuilder::verifierBoiteRetour(const Monde& destination) const
+{
+    for (Entite* e : destination.getEntites()) {
+        if (dynamic_cast<const Boite*>(e) != nullptr)
+            return;
+    }
+
+    throw logic_error("LevelBuilder : boite manquante dans le monde destination");
+}
+
+void LevelBuilder::verifierEntree(const Monde& m, const Boite& b) const
+{
+    Position entree = b.positionOuverture();
+
+    if (!m.contient(entree))
+        throw logic_error("LevelBuilder : passage hors monde");
+
+    if (m[entree].getSol() == Sol::Mur)
+        throw logic_error("LevelBuilder : passage face a un mur");
+}
+
+LevelBuilder::Ressources LevelBuilder::compterRessources(const Monde& m) const
+{
+    Ressources r;
+
+    // Compter les entités
+    for (Entite* e : m.getEntites()) {
+
+        // Compter uniquement les blocs ordinaires, pas les boîtes
+        if (dynamic_cast<const Bloc*>(e) != nullptr &&
+            dynamic_cast<const Boite*>(e) == nullptr){
+            r.carres++;
+        }
+        const BouleNeige* boule = dynamic_cast<const BouleNeige*>(e);
+
+        if (boule == nullptr)
+            continue;
+
+        for (TailleNeige taille : boule->getPile()) {
+            switch (taille) {
+                case TailleNeige::Petite:
+                    r.petites++;
                     break;
-                }
 
-                if(!retourTrouve) return false;
+                case TailleNeige::Moyenne:
+                    r.moyennes++;
+                    break;
+
+                case TailleNeige::Grande:
+                    r.grandes++;
+                    break;
             }
         }
     }
-    return true;
+
+    // Compter la neige présente sur le sol
+    for (int y = 0; y < m.getNBLignes(); y++) {
+        for (int x = 0; x < m.getNBColonnes(); x++) {
+
+            if (m[Position{x, y}].getSol() == Sol::Neige)
+                r.neige++;
+        }
+    }
+
+    return r;
 }
 
-bool LevelBuilder::verifierBoiteRetour() const
+void LevelBuilder::verifierObjetsMonde(const Monde& m) const
 {
-    for (const Monde* m : mondes)
-    {
-        for (Entite* e : m->getEntites())
-        {
-            Boite * b = dynamic_cast<Boite*>(e);
-            if (b == nullptr) continue;
+    Ressources r = compterRessources(m);
 
-        }
-        
+    int carres = 0;
+    int rondes = 0;
+
+    for (const Cible& c : m.getCibles()) {
+        if (c.getType() == TypeCible::Carre)
+            carres++;
+        else if (c.getType() == TypeCible::Rond)
+            rondes++;
     }
-    
-    return false;
+
+    if (r.carres < carres)
+        throw logic_error("LevelBuilder : pas assez d'objets carres");
+
+    int totalBoules = r.petites + r.moyennes + r.grandes;
+
+    if (totalBoules < 3 * rondes)
+        throw logic_error("LevelBuilder : pas assez de boules de neige");
+
+    int neigeNecessaire =
+        max(0, rondes - r.grandes)
+        + max(0, 2 * rondes - r.grandes - r.moyennes);
+
+    if (r.neige < neigeNecessaire)
+        throw logic_error("LevelBuilder : pas assez de neige au sol");
+
+}
+void LevelBuilder::verifierObjectifs() const
+{
+    if (objectifs.empty())
+        throw logic_error("LevelBuilder : aucune cible");
+
+    int personnes = 0;
+
+    for (const Cible& c : objectifs) {
+        if (!idValide(c.getIdMonde()))
+            throw logic_error("LevelBuilder : cible vers un monde inconnu");
+
+        if (c.getType() == TypeCible::Personne)
+            personnes++;
+    }
+
+    if (personnes > 1)
+        throw logic_error("LevelBuilder : plusieurs cibles Personne");
 }
 
 LevelBuilder& LevelBuilder::modifierSol(int idMonde, Position pos, Sol sol){

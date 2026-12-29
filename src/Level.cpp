@@ -155,39 +155,39 @@ bool Level::trouverPlace(const Deplacement &depart, Deplacement &dest){
 
 bool Level::entrerDansBoite(const Deplacement &depart, Deplacement &dest)
 {
-    Monde & mondeActuel = (*this)[depart.idMonde];
-
-    Entite* entite = mondeActuel[depart.pos].getEntite();
-    Boite * boite = dynamic_cast<Boite*>(entite);
-
-    if(boite == nullptr) return false;
-   
-    int idFils = boite->getIdMondeInterieur();
-
-    if(!idValide(idFils)) return false;
-
-    Monde& mondeInterieur = (*this)[idFils];
-
-    //recherche de la boite réciproque
-    for(Entite * e : mondeInterieur.getEntites()){
-        Boite * retour = dynamic_cast<Boite*>(e);
-
-        if(retour == nullptr) continue;
-
-        if(retour->getIdMondeInterieur() == depart.idMonde){
-            dest.idMonde = idFils;
-            dest.pos = retour->positionOuverture();
-            dest.direction =depart.direction;
-            dest.chemin = depart.chemin;
-            dest.chemin.push_back({depart.idMonde, depart.pos});
-            dest.profondeurRecursion = depart.profondeurRecursion + 1;
-
-            return true;
-        }
+    if (chemin.empty() == false &&
+        chemin.back().idMondeParent == depart.idMonde &&
+        chemin.back().positionBoite == depart.pos)
+    {
+        dest.idMonde = depart.idMonde;
+        dest.pos = chemin.back().positionBoite;
+        dest.chemin = depart.chemin;
+        dest.chemin.pop_back();
+        dest.direction = depart.direction;
+        dest.profondeurRecursion = depart.profondeurRecursion + 1;
+        return true;
     }
 
-    return false;
+    Monde& monde = (*this)[depart.idMonde];
+
+    Boite* boite = dynamic_cast<Boite*>(monde[depart.pos].getEntite());
+
+    if (boite == nullptr) return false;
+
+    int idFils = boite->getIdMondeInterieur();
+
+    if (!idValide(idFils)) return false;
+
+    dest.idMonde = idFils;
+    dest.pos = (*this)[idFils].positionEntree();
+    dest.direction = depart.direction;
+    dest.chemin = depart.chemin;
+    dest.chemin.push_back({depart.idMonde, depart.pos});
+    dest.profondeurRecursion = depart.profondeurRecursion + 1;
+
+    return true;
 }
+
 
 void Level::deplacer(const Deplacement &depart, const Deplacement &dest)
 {

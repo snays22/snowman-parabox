@@ -1,5 +1,6 @@
 #include "Monde.hpp"
 #include<stdexcept>
+#include <iostream>
 
 using namespace std;
 
@@ -119,7 +120,7 @@ void Monde::deplacerEntite(const Position &depart, const Position &arrivee)
     e->setPosition(arrivee);
     
 }
-
+/*
 Position Monde::positionEntree(int idMondeRetour) const {
     for (Entite * e: getEntites()){
         Boite * b = dynamic_cast<Boite*>(e);
@@ -135,4 +136,18 @@ Position Monde::positionEntree(int idMondeRetour) const {
 
     throw std::runtime_error("Monde::positionEntree :Aucune position d'entree valide trouver");
     
+}*/
+
+
+Position Monde::positionEntree() const {
+    for (Entite *e : getEntites()) {
+        Boite *b = dynamic_cast<Boite*>(e);
+
+        if (b == nullptr) continue;
+        Position pos = b->positionOuverture();
+        if(contient(pos) && caseDisponible(pos)) return pos;
+
+    }
+
+    throw runtime_error("Monde::positionEntree : Aucune position d'entree valide");
 }

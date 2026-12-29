@@ -15,15 +15,32 @@ private:
     std::vector<Monde*> mondes;
     int idCourant;
 
+    struct Ressources {
+        int carres = 0;
+        int petites = 0;
+        int moyennes = 0;
+        int grandes = 0;
+        int neige = 0;
+    };
+
     LevelBuilder(const LevelBuilder&) = delete;
     LevelBuilder& operator=(const LevelBuilder&) = delete;
 
     bool idValide(int idMonde) const; // si l'id du monde est bien compris dans le level.
-    bool verifierPassage() const;
-    bool verifierBoiteRetour() const;
+    void verifierParent(const Monde& m) const;
+    void verifierPassagesMonde(const Monde& m) const;
+    void verifierBoite(const Monde& m, const Boite& b) const;
+    void verifierBoiteRetour(const Monde& destination) const;
+    void verifierEntree(const Monde& m, const Boite& b) const;
+
+    Ressources compterRessources(const Monde& m) const;
+    void verifierObjetsMonde(const Monde& m) const;
+    void verifierObjectifs() const;
 
     LevelBuilder& ajouteEntite(int idMonde, Entite * entite);
     LevelBuilder& modifierSol(int idMonde, Position pos, Sol sol);
+
+    
 public:
     LevelBuilder();
     virtual ~LevelBuilder();
