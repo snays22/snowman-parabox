@@ -48,7 +48,7 @@ int main()
     {
         // Liste des fichiers de niveaux.
         vector<string> fichiersNiveaux = {
-            /*"levels/niveau1.txt",
+            "levels/niveau1.txt",
             "levels/niveau2.txt",
             "levels/niveau3.txt",
             "levels/niveau4.txt",
@@ -58,9 +58,10 @@ int main()
             "levels/niveau8.txt",
             "levels/niveau9.txt",
             "levels/niveau10.txt",
-            "levels/niveau11.txt",*/
+            "levels/niveau11.txt",
             "levels/niveau12.txt",
-            "levels/niveau13.txt"
+            "levels/niveau13.txt",
+            "levels/niveau14.txt"
         };
 
         // Création du jeu.
