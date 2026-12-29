@@ -7,8 +7,7 @@
 #include "Jeu.hpp"
 #include "Vue.hpp"
 #include "Controleur.hpp"
-
-static const int TAILLE_CASE = 64;
+#include "Interface.hpp"
 
 using namespace std;
 
@@ -65,7 +64,7 @@ int main()
         };
 
         // Création du jeu.
-        Jeu jeu(fichiersNiveaux);
+        Jeu jeu{fichiersNiveaux};
 
         // Création de la fenêtre.
         sf::RenderWindow fenetre;
@@ -80,6 +79,10 @@ int main()
         Vue vue(fenetre);
         Controleur controleur(fenetre, jeu);
 
+        Interface interface{fenetre, jeu, vue, controleur};
+        interface.lancer();
+    }
+/*
         // Boucle principale du jeu.
         while(fenetre.isOpen())
         {
@@ -119,7 +122,7 @@ int main()
 
             fenetre.display();
         }
-    }
+    }*/
     catch(const exception& e)
     {
         cerr << "Erreur : " << e.what() << endl;
